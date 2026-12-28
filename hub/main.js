@@ -11,7 +11,7 @@ const stage=$('stage'),panel=$('panel'),canvas=$('game'),intro=$('intro'),video=
 const query=new URLSearchParams(location.search);
 const input=new Input(()=>refreshDevice());
 let page='boot',selected=0,current=0,rows=[],game=null,mod=null,assets=null,manifest=null;
-let ratio=size(),started=false,returnTo='home',pressedAt=0,previewAt=0,comboId=0,notice,loading=0;
+let ratio=size(),started=false,returnTo='home',pressedAt=0,previewAt=0,screens=null,notice,loading=0;
 const button=(title,action,ic='',value=null,adjust=null)=>({title,action,ic,value,adjust});
 const key=k=>'<span class="key '+k+'">'+k+'</span>';
 const keySeq=keys=>[...keys].map(key).join('');
@@ -22,6 +22,9 @@ const ctx={audio,input,canvas,toast,pause,debug:query.get('debug')==='1'};
 function toast(msg){clearTimeout(notice);$('notice').textContent=msg;notice=setTimeout(()=>$('notice').textContent='',2000)}
 function refreshDevice(){
  syncTouch(input,page==='play');
+ const mobile=!$('touch').hidden;
+ $('hud').classList.toggle('touch',mobile);
+ if(game&&page==='play')game.setTouch?.(mobile?config.size:0);
  if($('device'))$('device').textContent=status();
  if($('help'))$('help').innerHTML=hints()
 }
@@ -38,7 +41,7 @@ function hints(){
  return '<div class="keygroup">'+key('↑')+key('↓')+' Navegar '+key('Enter')+' Confirmar</div>'
 }
 function frame(inner){
- return '<div class="top"><div class="brand"><img src="./assets/branding/icon.svg" alt="">TWIN TAILS</div><button class="status" id="full" title="Tela cheia"><i></i><span id="device">'+status()+'</span> ⛶</button></div>'+inner+
+ return '<div class="top"><div class="brand"><img src="./assets/branding/icon.svg" alt="">TWIN TAILS</div><button class="status" id="full" title="Tela cheia"><i></i><span id="device">'+status()+'</span></button></div>'+inner+
  '<div class="foot"><div id="help">'+hints()+'</div><div>'+(page==='home'?'<span class="ver">HUB LAB &nbsp; / &nbsp; v0.1.0</span>':'<button id="back">‹ Voltar</button>')+'</div></div>'
 }
 function list(a,style=''){
@@ -74,37 +77,14 @@ function build(){
  if(page==='settings')return settings();
  if(page==='controls')return controlsPage();
  if(page==='mapping')return mappingPage();
+ if(screens?.build){const html=screens.build(page,selected);if(html)return html}
  if(page==='pause'){
-  const w=game.world;
-  return sheet('Em pausa','EXP-001  /  JUNCO',cols(list([
-   button('Continuar',resume,'play'),button('Lista de combos',go('combos',comboId),'book'),
-   button('Configurações',go('settings'),'gear'),button('Ferramentas de laboratório',go('lab'),'lab'),
-   button('Escolher trecho',go('routes'),'play'),button('Reiniciar treinamento',restart,'restart'),button('Retornar ao Hub',quit,'home')
-  ],'pauseList'),'<div class="eyebrow">SESSÃO DE TREINO</div><h2>Junco</h2><div class="inset stack">'+[['Acertos',w.hits],['Melhor sequência',w.max+'×'],['Dano causado',w.damage],['Defesas perfeitas',w.stats.parry||0]].map(([s,v])=>'<div class="controlLine">'+s+'<b>'+v+'</b></div>').join('')+'</div><p>Combine ataques leves e fortes. Abra a lista de combos para praticar uma sequência.</p>'));
+  return sheet('Em pausa',manifest.name,list([
+   button('Continuar',resume,'play'),button('Reiniciar',restart,'restart'),
+   button('Configurações',go('settings'),'gear'),button('Retornar ao Hub',quit,'home')
+  ]))
  }
- if(page==='routes'){
-  return sheet('Escolher trecho','ACESSO DIRETO',cols(
-   list(mod.routes.map(([name,x],i)=>button(name,()=>{game.travel(i);resume()},'',String(i+1).padStart(2,'0'))),'compact'),
-   '<div id="routeInfo"></div>',true))
- }
- if(page==='combos'){
-  return sheet('Lista de combos','ESCOLHA PARA TREINAR',cols(
-   list(mod.combos.map(c=>button(c.name,()=>{game.world.train(c.id);resume();toast('Treino • '+c.name)},'',keySeq(c.keys))),'comboList'),
-   '<div id="details"></div>',true));
- }
- if(page==='lab'||page==='physics')return lab();
  return ''
-}
-function routeInfo(){
- const [name,x,description]=mod.routes[selected];
- $('routeInfo').innerHTML='<div class="stack"><div class="cover route"><canvas id="routePreview" width="320" height="180"></canvas></div><h3>'+name+'</h3><p>'+description+'</p></div>';
- mod.routePreview($('routePreview'),assets,selected);
-}
-function details(){
- if(!$('details'))return;
- comboId=selected;previewAt=performance.now();
- const c=mod.combos[selected];
- $('details').innerHTML='<div class="stack">'+preview('PRÉVIA  •  '+c.name,82)+'<p>'+c.desc+'</p><div class="metric">3 impactos · '+(c.seconds/game.opt.attack).toFixed(2).replace('.',',')+' s · até '+c.reach+' px</div><div class="subtle">Esquiva após o contato leve ou nos últimos 17% do forte. Finalizador sem cancelamento.</div></div>';
 }
 function number(k,title,obj,min,max,step,suffix='',factor=1){
  const pct=()=>Math.round(obj[k]*factor*100)/100+suffix;
@@ -161,35 +141,15 @@ function mapRow(k,v){
   };
  },'','B'+input.binding(k))
 }
-function lab(){
- const o=game.opt,range=(k,t,min,max,s,suffix)=>number(k,t,o,min,max,s,suffix);
- const reset=()=>{Object.assign(o,mod.defaults);game.save();show(page,selected)};
- const bottom=[button('Salvar ajustes',game.save,'lab'),button('Restaurar padrões',reset,'restart'),button('Voltar',back,'back')];
- if(page==='physics')return sheet('Física e combate','AJUSTE EM TEMPO REAL',cols(
-  list([range('run','Corrida',80,360,5,' px/s'),range('gravity','Gravidade',450,1800,25,''),range('jump','Salto',200,560,10,''),
-   range('dash','Esquiva',220,850,20,''),range('dashTime','Duração',60,260,10,' ms'),range('cooldown','Recarga',50,900,25,' ms')],'compact'),
-  list([range('attack','Ataque',.5,2,.05,'×'),range('anim','Animações',.5,2,.05,'×'),range('stop','Pausa de impacto',0,2,.1,'×'),
-   range('shake','Tremor da câmera',0,2,.1,'×'),...bottom],'compact')
- ));
- return sheet('Laboratório','AJUSTES DA SESSÃO',cols(
-  list([button('Física e combate',go('physics'),'lab'),
-   cycle('speed','Velocidade',o,[.25,.5,.75,1,1.5],['25%','50%','75%','100%','150%']),
-   toggle('boxes','Ataques',o),toggle('hurt','Áreas vulneráveis',o),toggle('colliders','Colisores',o),toggle('stats','FPS, estado e quadro',o),toggle('history','Histórico de comandos',o),
-   toggle('god','Invulnerabilidade',o)],'compact'),
-  list([toggle('infinite','Esquiva infinita',o),toggle('tips','Dicas no cenário',o),button('Reiniciar bonecos',()=>{game.resetTargets();toast('Bonecos restaurados')},'restart'),
-  toggle('freeze','Congelar tempo',o),button('Avançar quadro',()=>{o.freeze=true;resume();stepFrame()},'play'),...bottom],'compact')+
-  '<div class="subtle">Congelado • X ou ponto avança. A ou Espaço retoma.</div>'
- ))
-}
 function select(n,sound=true){
  if(!rows.length)return;
  selected=(n+rows.length)%rows.length;
  panel.querySelectorAll('.row').forEach((el,i)=>{el.classList.toggle('active',i===selected);el.tabIndex=i===selected?0:-1});
  if(sound)audio.play('ui',.38,1.14);
- if(page==='combos')details();if(page==='routes')routeInfo()
+ screens?.onSelect?.(page,selected)
 }
 function show(next,n=0){
- page=next;input.consume();input.capture=null;
+ page=next;input.consume();input.capture=null;rows=[];
  stage.classList.toggle('dim',!['home','play','intro'].includes(page));
  $('room').hidden=!!game;canvas.hidden=!game;
  panel.innerHTML=page==='play'||page==='intro'?'':frame(build());
@@ -209,17 +169,15 @@ function show(next,n=0){
 }
 function back(){
  if(input.capture){input.capture=null;return show(page,selected)}
+ const parent=screens?.backTo?.[page];if(parent)return show(...parent);
  switch(page){
   case 'pause':resume();break;
   case 'play':pause();break;
   case 'controls':show(returnTo,returnTo==='home'?2:returnTo==='experiments'?1:5);break;
   case 'mapping':show('controls');break;
   case 'settings':show(game?'pause':'home',game?2:1);break;
-  case 'lab':show('pause',3);break;
-  case 'physics':show('lab');break;
-  case 'combos':show('pause',1);break;
-  case 'routes':show('pause',4);break;
   case 'loading':loading++;show('home');break;
+  case 'experiments':mod=null;assets=null;manifest=null;show('home');break;
   case 'intro':skip();break;
   default:show('home',page==='about'?3:0);
  }
@@ -233,17 +191,22 @@ async function openExperiment(i,direct=false){
   if(loading!==token)return;
   manifest=m;mod=source;assets=art;previewAt=performance.now();
   if(direct)launch();else show('experiments')
- }catch(e){console.error(e);if(token===loading){show('home');toast('Erro ao carregar o experimento. Tente novamente.')}}
+ }catch(e){console.error(e);if(token===loading){game?.destroy();game=mod=assets=screens=null;show('home');toast('Erro ao carregar o experimento. Tente novamente.')}}
 }
 function launch(){
- game=mod.create(ctx,assets);game.resize(ratio);game.view.snap(game.world.p);show('play');
+ game=mod.create(ctx,assets);
+ game.resize(ratio);
+ const ui={button,list,sheet,cols,preview,keySeq,number,toggle,cycle,go,show,resume,quit,restart,toast,back,stepFrame,input,rewind:()=>previewAt=performance.now()};
+ screens=mod.panels?.(ui,game,mod,assets);
+ canvas.setAttribute('aria-label',manifest.name+' • '+manifest.subtitle);
+ show('play');
  history.replaceState(null,'',location.pathname+'?experiment='+manifest.id+(ctx.debug?'&debug=1':''));
- if(ctx.debug)toast('Laboratório • F2');
+ if(ctx.debug)toast('Depuração ativa');
 }
 function pause(){if(!game||page!=='play')return;input.clear();audio.duck(true);show('pause')}
 function resume(){input.clear();audio.duck(false);show('play')}
-function restart(){game.reset();game.resetTargets();resume()}
-function quit(){game?.destroy();game=null;mod=null;assets=null;comboId=0;input.clear();audio.duck(false);history.replaceState(null,'',location.pathname);show('home')}
+function restart(){game.reset();game.resetTargets?.();resume()}
+function quit(){game?.destroy();$('hud').replaceChildren();audio.stop();game=null;mod=null;assets=null;screens=null;input.clear();audio.duck(false);history.replaceState(null,'',location.pathname);show('home')}
 function skip(){video.pause();intro.hidden=true;show('home');if(started)audio.unlock()}
 function resize(){ratio=size();game?.resize(ratio)}
 setupTouch(input,unlock);window.addEventListener('resize',resize);
@@ -292,23 +255,23 @@ function loop(ms){
  input.poll();if(input.pressed.size&&page!=='intro')unlock();
  if(input.pressed.has('fullscreen'))fullscreen(true);
  if(page==='play'){
-  const I=input.tick();
+  const I=input.tick(),shortcut=screens?.shortcut?.(I);
   if(I.press('pause')||I.press('back'))pause();
-  else if(I.press('combos')||I.press('lab')){const target=I.press('combos')?'combos':'lab';pause();show(target)}
-  else if(game.opt.freeze){
+  else if(shortcut){pause();show(...shortcut)}
+  else if(game.opt?.freeze){
    if(I.press('jump'))game.opt.freeze=false;
    if(I.press('x')||I.press('frame'))stepFrame();
    input.consume();game.render(hz);
   }else{
-   acc+=delta*game.opt.speed;
-   while(acc>=step){if(game.update(step,input.tick()))input.consume(false);acc-=step}
+   acc+=delta*(game.opt?.speed??1);
+   while(acc>=step){if(game.update(step,input.tick())!==false)input.consume(false);acc-=step}
    game.render(hz);
   }
  }else{
   acc=0;menuControls(ms);input.consume();
   if(!game)monitor(ms);
   const cv=$('preview');
-  if(cv&&mod){const elapsed=Math.max(0,ms-previewAt);mod.preview(cv,assets,page==='combos'?comboId:Math.floor(elapsed/2550)%6,elapsed/1000,page==='experiments')}
+  if(cv&&mod){const elapsed=Math.max(0,ms-previewAt)/1000;if(page==="experiments")mod.cover(cv,assets,elapsed);else screens?.paint?.(cv,elapsed)}
   if($('diag'))$('diag').textContent=input.pad?input.pad.id.slice(0,54)+' • '+(input.pad.mapping||'manual')+' · Botões '+([...input.raw].join(', ')||'—')+' · Eixos '+input.pad.axes.slice(0,4).map(v=>v.toFixed(2)).join(' / '):'Nenhum controle detectado. Conecte o GameSir e pressione A.';
  }
  requestAnimationFrame(loop)

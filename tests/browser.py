@@ -44,6 +44,8 @@ def btn(name):
     return p.get_by_role('button').filter(has_text=name).first
 
 def shot(name):
+    page_fonts=p.evaluate('document.fonts.ready.then(()=>Array.from(document.fonts).map(f=>f.status))')
+    assert 'error' not in page_fonts,page_fonts
     p.screenshot(path=reports/(name+'.png'))
 
 def push(i):

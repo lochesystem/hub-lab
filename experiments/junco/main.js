@@ -6,6 +6,10 @@ import {floor} from './map.js';
 import {read,write} from '../../core/storage.js';
 export {combos,defaults,routes};
 export const load=loadArt;
+export {panels} from './menus.js';
+export function cover(canvas,art,time){
+ preview(canvas,art,Math.floor(time/2.55)%combos.length,time%2.55,true)
+}
 const $=id=>document.getElementById(id);
 const keys=s=>s.split('').map(k=>'<span class="key '+k+'">'+k+'</span>').join('');
 export function preview(canvas,art,id,time,full=false){
@@ -21,7 +25,7 @@ export function preview(canvas,art,id,time,full=false){
  const target=Math.round(W*.58),ground=H-15;
  const hit=c.hits.find(h=>i>=h&&i<h+8);
  g.drawImage(art.post,(hit?i-hit+1:0)*24,0,24,36,target-12,ground-32,24,36);
- sprite(g,art,c.start+i,target+u,ground-y);
+ sprite(g,art,c.start+i,target+u,ground-y,1,id===4&&i>=10&&i<=47);
  if(id===4&&i>=10&&i<=47){
    const d=i<12?i*8-104:i<=40?-7:-7-(i-40)*2;
    g.strokeStyle='#314748';g.beginPath();g.moveTo(target+u,ground-14);g.lineTo(target+d,ground-16);g.stroke();
@@ -64,7 +68,7 @@ export function create(ctx,art){
   }
  }
  world=new World(art.poses,opt,event);view.snap(world.p);
- $('hud').innerHTML='<div id="vitals" class="hud"><canvas width="22" height="22"></canvas><div><div id="life"></div><div id="dash"><div></div></div></div></div><div class="hud" id="area"></div><div class="hud" id="chain"></div><div class="hud" id="stats"></div><div id="hist" class="hud"></div><div id="flash" class="hud"></div><div id="practice" class="hud"></div><div id="tip" class="hud"></div><button id="pause" class="hud" aria-label="Pausar">Ⅱ</button>';
+ $('hud').innerHTML='<div id="vitals" class="hud"><canvas width="22" height="22"></canvas><div><div id="life"></div><div id="dash"><div></div></div></div></div><div class="hud" id="area"></div><div class="hud" id="chain"></div><div class="hud" id="stats"></div><div id="hist" class="hud"></div><div id="flash" class="hud"></div><div id="practice" class="hud"></div><div id="tip" class="hud"></div><button id="pause" class="hud" aria-label="Pausar"></button>';
  const portrait=$('vitals').querySelector('canvas');portrait.style.width='42px';portrait.style.height='42px';
  sprite(portrait.getContext('2d'),art,0,10,36);
  $('pause').onclick=()=>ctx.pause();
@@ -108,7 +112,10 @@ export function create(ctx,art){
   $('hist').textContent=opt.history?input.history.slice(0,5).map(a=>a.a.toUpperCase()).join(' › '):'';
  }
  return {
-  world,view,art,opt,resize:ratio=>view.resize(ratio),
+  world,view,art,opt,setTouch(scale){
+   const old=view.padding;view.padding=Math.round(scale*79);
+   if(old!==view.padding)view.snap(world.p)
+  },resize:ratio=>view.resize(ratio),
   update(dt,I,force=false){
    if(dead)return false;
    if(opt.freeze&&!force)return true;

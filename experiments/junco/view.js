@@ -2,16 +2,17 @@ import {clamp,body,postBody,combos} from './combat.js';
 import {width,floor,districts,labels} from './map.js';
 const dir=new URL('art/',import.meta.url);
 export async function loadArt(){
- const keys=['sky','hills','mid','path','post','junco'];
+ const keys=['sky','hills','mid','path','post','junco','single'];
  const images=await Promise.all(keys.map(async name=>{
   const img=new Image();img.src=new URL(name+'.png',dir);await img.decode();return img;
  }));
  const poses=await (await fetch(new URL('joints.json',dir))).json();
  return {...Object.fromEntries(keys.map((name,i)=>[name,images[i]])),poses};
 }
-export function sprite(g,art,frame,x,y,f=1){
+export function sprite(g,art,frame,x,y,f=1,single=false){
  g.save();g.translate(Math.round(x),Math.round(y));g.scale(f,1);
- g.drawImage(art.junco,frame%16*128,Math.floor(frame/16)*96,128,96,-64,-64,128,96);
+ if(single&&art.single)g.drawImage(art.single,frame%16*80,Math.floor(frame/16)*64,80,64,-40,-48,80,64);
+ else g.drawImage(art.junco,frame%16*128,Math.floor(frame/16)*96,128,96,-64,-64,128,96);
  g.restore();
 }
 function tile(g,img,off,y,w,h){
@@ -19,8 +20,21 @@ function tile(g,img,off,y,w,h){
 }
 const sand='#ffebbe',fire='#ff8550',mint='#9af7d7',navy='#10282d',ash='#293f41';
 function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function text(g,str,x,y,c=sand,size=7,align='left'){
- g.font='bold '+size+'px monospace';g.textAlign=align;g.fillStyle=c;g.fillText(str,Math.round(x),Math.round(y));
+// Hand-drawn 3 × 5 numerals keep signs and damage crisp on all platforms.
+const numerals={
+ '0':[7,5,5,5,7], '1':[2,6,2,2,7], '2':[7,1,7,4,7], '3':[7,1,7,1,7],
+ '4':[5,5,7,1,1], '5':[7,4,7,1,7], '6':[7,4,7,5,7], '7':[7,1,1,2,2],
+ '8':[7,5,7,5,7], '9':[7,5,7,1,7], ' ':[0,0,0,0,0], '›':[4,2,1,2,4], '!':[2,2,2,0,2]
+};
+function text(g,value,x,y,c=sand,size=7,align='left'){
+ const chars=String(value),scale=size>=11?2:1;
+ let left=Math.round(x-(align==='center'?(chars.length*4-1)*scale/2:0));
+ for(const char of chars){
+  const bitmap=numerals[char];
+  for(let row=0;row<5;row++)for(let col=0;col<3;col++)
+   if(bitmap[row]&(4>>col))rect(g,left+col*scale,y+(row-5)*scale,scale,scale,c);
+  left+=scale*4
+ }
 }
 export function line(g,x,y,u,v,c){
  let steps=Math.ceil(Math.max(Math.abs(x-u),Math.abs(y-v)))||1;
@@ -102,10 +116,27 @@ function post(g,art,d,time,locked,debug){
  }
  if(debug)tint(g,postBody(d),'#ffdc66')
 }
+const lights=[-34,43,87,180,214,306,352,440,487,580,646,732,793,880,925].map(v=>
+ Math.round((128+v+(v%2?-8:8))*1.5));
+function lanterns(g,off,y,t,night){
+ for(const a of lights){
+  let u=(a-off+1920)%1920;if(u>1884)u-=1920;
+  if(u>g.canvas.width+24)continue;
+  const glow=.7+.15*Math.sin(5*t+a)+.13*Math.sin(13*t+a);
+  for(const [r,k] of [[19,.05],[13,.06],[8,.08],[4,.14]]){
+   g.globalAlpha=glow*k*(.6+night*1.5);
+   rect(g,u-r,y-36-r+2,r*2+1,r*2-3,'#ffb139');
+   rect(g,u-r+2,y-36-r,r*2-3,2,'#ffae37');
+   rect(g,u-r+2,y-36+r-1,r*2-3,2,'#ffae37');
+  }
+  g.globalAlpha=.45*glow;rect(g,u-2,y-39,5,5,'#fff099')
+ }
+ g.globalAlpha=1;
+}
 export class View{
  constructor(canvas,art){
   this.canvas=canvas;this.g=canvas.getContext('2d',{alpha:false});this.art=art;
-  this.cy=floor-139;this.cx=0;this.shake=0;this.bits=[];this.ghosts=[];this.numbers=[];
+  this.padding=0;this.cy=floor-139;this.cx=0;this.shake=0;this.bits=[];this.ghosts=[];this.numbers=[];
   this.g.imageSmoothingEnabled=false;
  }
  resize(aspect){
@@ -113,7 +144,7 @@ export class View{
   if(w!==this.canvas.width){this.canvas.width=w;this.canvas.height=180;this.g.imageSmoothingEnabled=false}
  }
  snap(p){
-  this.cx=clamp(p.x-this.canvas.width*.44,0,width-this.canvas.width);
+  this.cx=clamp(p.x-this.canvas.width*.44,-this.padding,width-this.canvas.width+this.padding);
   this.cy=clamp(p.y-134,0,floor-139);this.bits.length=this.ghosts.length=this.numbers.length=0;
  }
  burst(x,y,n,s,c,dir=1){
@@ -126,7 +157,7 @@ export class View{
   const p=w.p,g=this.g,W=g.canvas.width;
   let aim=p.lock?w.nearest():null;
   const off=aim&&Math.abs(aim.x-p.x)<100?(aim.x-p.x)*.36:clamp(p.vx*.14,-38,38)+p.dir*12;
-  const x=clamp(p.x-W/2+off,0,width-W);
+  const x=clamp(p.x-W/2+off,-this.padding,width-W+this.padding);
   this.cx+=(x-this.cx)*(1-Math.exp(-dt*8));
   this.cy+=(clamp(p.y-114+clamp(p.vy*.041,-12,18),0,floor-139)-this.cy)*(1-Math.exp(-dt*9));
   this.cy=clamp(this.cy,Math.max(0,p.y-162),Math.min(floor-139,p.y-53));
@@ -137,7 +168,7 @@ export class View{
   }
   for(const list of [this.ghosts,this.numbers])for(let i=list.length-1;i>=0;i--)if((list[i].t-=dt)<=0)list.splice(i,1);
   if((p.dash||p.attack?.idx===3)&&(!this.ghosts.length||Math.abs(p.x-this.ghosts.at(-1).x)>5)){
-   this.ghosts.push({x:p.x,y:p.y,f:p.dir,k:p.frame,t:.114})
+   this.ghosts.push({x:p.x,y:p.y,f:p.dir,k:p.frame,one:!!w.blade,t:.114})
   }
  }
  paint(w){
@@ -154,9 +185,11 @@ export class View{
   // Native Travessia path has a floor line at row 96.
   const gy=floor-y;
   tile(g,art.path,x,gy-144,1920,192);
-  if(gy>143){
-   g.globalAlpha=.47;tile(g,art.mid,x*.58,gy-349,1116,230);g.globalAlpha=1
+  // A change of altitude reveals distant roofs gradually.
+  if(gy>175){
+   g.globalAlpha=clamp((gy-175)/150,0,.47);tile(g,art.mid,x*.58,gy-349,1116,230);g.globalAlpha=1
   }
+  if(gy<227)lanterns(g,x,gy,t,twilight);
   for(let i=0;i<44;i++){
    const ax=((i*149-x*.82-t*19)%(W+20)+(W+20))%(W+20)-10,ay=(i*31+t*7+Math.sin(t*2+i)*2)%175;
    rect(g,ax,ay,i%3?1:2,1,i%3?'#efb466':'#fff2ab')
@@ -173,18 +206,26 @@ export class View{
    platform(g,o);if(w.opt.colliders)tint(g,o,'#45ffff')
   }
   districts.forEach(([pos,name],i)=>stamp(g,i+1,pos+18,floor-19,name));
+  for(const edge of [0,width]){
+   if(edge<x-5||edge>x+W+6)continue;
+   rect(g,edge-4,floor-300,8,300,ash);rect(g,edge-2,floor-300,4,300,'#475452');
+   for(let j=0;j<23;j++){rect(g,edge-4,floor-10-j*14,8,1,'#bca274')}
+   rect(g,edge===0?-125:edge,floor-300,125,390,'#10202a99')
+  }
   const lock=p.lock?w.nearest():null;
   for(const d of w.targets)if(Math.abs(d.x-x-W/2)<W/2+70)post(g,art,d,t,lock===d,w.opt.hurt);
   if(p.ground)rect(g,p.x-8,p.y,17,2,'#3d514a');
-  for(const a of this.ghosts){g.globalAlpha=a.t*3.2;sprite(g,art,a.k,a.x,a.y,a.f)}
+  for(const a of this.ghosts){g.globalAlpha=a.t*3.2;sprite(g,art,a.k,a.x,a.y,a.f,a.one)}
   g.globalAlpha=1;
   if(w.blade){
    const b=w.blade;
-   line(g,p.x,p.y-14,b.x,b.y,'#374f54');
+   const [u,v]=art.poses[p.frame][4],sx=p.x+p.dir*u,sy=p.y+v;
+   const middle=(sx+b.x)/2,low=(sy+b.y)/2+Math.min(3,Math.abs(b.x-sx)/12);
+   line(g,sx,sy,middle,low,'#374f54');line(g,middle,low,b.x,b.y,'#374f54');
    dagger(g,b.x,b.y,b.state==='out'?b.rot:b.dir>0?0:Math.PI)
   }
   if(p.inv&&!p.dead&&!p.dash&&Math.floor(t*15)%2)g.globalAlpha=.6;
-  sprite(g,art,p.frame,p.x,p.y,p.dir);g.globalAlpha=1;
+  sprite(g,art,p.frame,p.x,p.y,p.dir,!!w.blade);g.globalAlpha=1;
   if(p.power)for(let j=0;j<4;j++)rect(g,p.x+Math.sin(t*10+j)*9,p.y-10-j*6,2,2,mint);
   for(const a of this.bits){
    g.globalAlpha=Math.min(1,a.t*12);line(g,a.x,a.y,a.x+a.vx*.022,a.y+a.vy*.022,a.c)
