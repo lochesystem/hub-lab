@@ -237,6 +237,48 @@ with sync_playwright() as pw:
         assert not p.locator("#stick").is_visible()
         print("OK • toque, rotação e alternância para controle")
         assert not errors, errors
+        # Os índices abaixo são independentes do mapeamento do jogo.
+        profiles = [
+            ("xbox", 0, 2, 3, 9),
+            ("switch", 1, 3, 2, 9),
+            ("android", 0, 3, 4, 11),
+        ]
+        for cycle in range(int(os.getenv("PAD_CYCLES", "0"))):
+            for mobile in (False, True):
+                for scheme, confirm, light, heavy, start in profiles:
+                    p.close()
+                    p = setup(browser, mobile)
+                    p.add_init_script(
+                        f"localStorage.setItem('tt.hub.1.settings',JSON.stringify({{scheme:'{scheme}',intro:false}}))"
+                    )
+                    p.goto(url + "?intro=0&debug=1")
+                    wait("home")
+                    p.evaluate("window.connected=true")
+                    push(confirm)
+                    wait("experiments")
+                    push(confirm)
+                    wait("play")
+                    for i, seq in enumerate(("XXX", "XXY", "XYX", "XYY", "YXX", "YYY")):
+                        push(start)
+                        wait("pause")
+                        push(13)
+                        push(confirm)
+                        wait("combos")
+                        if i:
+                            push(13)
+                        push(confirm)
+                        wait("play")
+                        assert p.evaluate("lab.game.world.practice") == i
+                        for key in seq:
+                            push(light if key == "X" else heavy)
+                            p.wait_for_timeout(26 + cycle % 5 * 29)
+                        p.wait_for_function(
+                            "n=>lab.game.world.stats.trained===n", arg=i + 1, timeout=3500
+                        )
+                        assert p.evaluate("seq=>lab.game.world.stats[seq]", seq) == 1
+                    assert p.evaluate("lab.game.world.hits") == 18
+                    assert not errors, errors
+                    print("OK • seis combos", cycle + 1, scheme, "celular" if mobile else "desktop")
     finally:
         if not p.is_closed():
             shot("ultimo")

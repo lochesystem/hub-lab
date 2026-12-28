@@ -25,7 +25,9 @@ No Windows, se o comando for `py`, substitua `python3` por `py` e execute os arq
 | `python3 tests/catalog.py` | Injeta um segundo experimento só no navegador de teste. Verifica troca, carregamento atrasado, descarte de eventos e recuperação após erro. |
 | `python3 tests/soak.py` | Intercala comandos, pausas, seleção de trechos, combos e retornos ao Hub. Por padrão dura 180 segundos. Defina `SOAK_SECONDS` para sessões mais longas. |
 
-A integração contínua roda os três primeiros comandos npm de teste em pushes e pull requests. Consulte os [resultados e imagens](https://github.com/lochesystem/hub-lab/actions/workflows/tests.yml). Para depurar uma regressão, reproduza primeiro com a mesma configuração e a mesma semente.
+A variável `PAD_CYCLES` estende o teste de navegador com partidas totalmente controladas pela Gamepad API simulada. A cada ciclo, os três perfis executam os seis combos em telas de celular e computador. O teste exige que o treino confirme cada sequência e que haja 18 acertos por partida. Ciclos adicionais variam a cadência dos botões. No Linux ou macOS, use `PAD_CYCLES=1 npm run test:browser`. No PowerShell, defina `$env:PAD_CYCLES = "1"` antes do comando npm.
+
+A integração contínua executa um ciclo de controle e roda os três primeiros comandos npm de teste em pushes e pull requests. Consulte os [resultados e imagens](https://github.com/lochesystem/hub-lab/actions/workflows/tests.yml). Para depurar uma regressão, reproduza primeiro com a mesma configuração e a mesma semente.
 
 ### Verificação física recomendada
 

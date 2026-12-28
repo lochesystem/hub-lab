@@ -17,6 +17,8 @@ jobs:
       - run: npm run test:stress
       - run: python3 -m pip install playwright==1.55.0
       - run: npm run test:browser
+        env:
+          PAD_CYCLES: "1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
