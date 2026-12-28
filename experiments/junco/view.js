@@ -294,7 +294,9 @@ export class View {
     rect(g, 0, 0, W, 180, '#8ca59b');
     tile(g, art.sky, x * 0.07, -12 + (floor - 139 - y) * 0.035, 448, 224);
     tile(g, art.hills, x * 0.25, -22 + (floor - 139 - y) * 0.145, 720, 230);
-    tile(g, art.mid, x * 0.52, -21 + (floor - 139 - y) * 0.4, 1116, 230);
+    // The extra canopy rows extend above the original image. Keep the base registered.
+    const midExtra = Math.round((art.mid.height - 128) * 230 / 128);
+    tile(g, art.mid, x * 0.52, -21 + (floor - 139 - y) * 0.4 - midExtra, 1116, 230 + midExtra);
     const zone = districts.findLastIndex(([a]) => p.x >= a);
     const twilight = clamp((p.x - 670) / 1420, 0, 1);
     if (twilight) {
@@ -304,13 +306,8 @@ export class View {
     }
     // Native Travessia path has a floor line at row 96.
     const gy = floor - y;
-    tile(g, art.path, x, gy - 144, 1920, 192);
-    // A change of altitude reveals distant roofs gradually.
-    if (gy > 175) {
-      g.globalAlpha = clamp((gy - 175) / 150, 0, 0.47);
-      tile(g, art.mid, x * 0.58, gy - 349, 1116, 230);
-      g.globalAlpha = 1;
-    }
+    const pathExtra = (art.path.height - 128) * 1.5;
+    tile(g, art.path, x, gy - 144 - pathExtra, 1920, 192 + pathExtra);
     if (gy < 227) lanterns(g, x, gy, t, twilight);
     for (let i = 0; i < 44; i++) {
       const ax = ((((i * 149 - x * 0.82 - t * 19) % (W + 20)) + (W + 20)) % (W + 20)) - 10,

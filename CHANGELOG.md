@@ -1,5 +1,9 @@
 # Histórico do Hub Lab
 
+## 0.3.1 · 28 de dezembro de 2026
+
+- Junco mantém uma única camada de portais durante a subida e a descida. As copas dos bambus acompanham o cenário sem deslocar o piso.
+
 ## 0.3.0 · 28 de dezembro de 2026
 
 - Junco recebe 128 células de movimento, caminhada com C, passadas por distância, pouso variável e giro com centro corrigido.

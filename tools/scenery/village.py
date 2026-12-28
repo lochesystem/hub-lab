@@ -102,7 +102,8 @@ def gate(x, y, k):
     ln("f5bb6a", x, y + 29 * k, x, y + 33 * k)
 
 
-def bamboo(x, y, amount, col, edge, w):
+def bamboo(x, y, amount, col, edge, w, crowns):
+    crowns.append((x + amount, amount / (90 - y), col, edge, w))
     ln(col, x, y, x + amount, 90, w=w)
     for h in range(y + rn(1, 12), 86, rn(8, 16)):
         u = x + amount * (h - y) / (90 - y)
@@ -121,6 +122,7 @@ for k, c in enumerate(["c0bca2", "a6b199", "8ca394"]):
 for x, y in [(104, 36), (227, 33), (327, 39)]:
     temple(x, y, 5, 0.88, "859888", "c3bb95")
 mid = scene(620)
+mid_crowns = []
 for x in range(620):
     y = round(8 + rn(-2, 2) + 3 * sin(x * 0.16))
     ln("728e78", x, 2, x, y)
@@ -128,7 +130,7 @@ for x in range(620):
         pg("728e78", x - 4, y - 1, x, y + rn(3, 9), x + 3, y)
 for x in [73, 150, 222, 375, 465]:
     for i in range(9):
-        bamboo(x + rn(-12, 12), 3, rn(-13, 13), "708b78", "859a7e", rn(1, 3))
+        bamboo(x + rn(-12, 12), 3, rn(-13, 13), "708b78", "859a7e", rn(1, 3), mid_crowns)
 for x in [58, 179, 300, 492]:
     gate(x, 4, 0.84)
 for x in [250, 275, 396, 412, 532]:
@@ -140,12 +142,13 @@ for j in range(630):
     ln(choose(["d3c597", "768f80", "88a592"]), x, y, x + rn(1, 7), y)
 # slate path, bamboo stands, training lanterns and stone steps
 path = scene(1280)
+path_crowns = []
 base = 128
 for X in [-45, 53, 201, 332, 465, 609, 761, 898]:
     x = X + base
     for k in range(6):
         bamboo(
-            x + rn(-16, 16), 0, rn(-12, 12), choose(["415e50", "4c6f5a", "60795d"]), "84956e", rn(2, 4)
+            x + rn(-16, 16), 0, rn(-12, 12), choose(["415e50", "4c6f5a", "60795d"]), "84956e", rn(2, 4), path_crowns
         )
     for j in range(9):
         branch(x + rn(-15, 15), rn(42, 59), 13, choose([-1, 1]), "4a6a51")
@@ -200,4 +203,34 @@ for x in range(1280):
     ln("466354", x, -34, x + rn(-3, 3), y - 3)
 for x in range(5, 1279, 9):
     branch(x, -25, 10, -1, "283c35")
-bases = [sky, hills, mid, path]
+
+
+def canopy(src, crowns, seed):
+    # Keep the original random sequence and the floor registration unchanged.
+    extra = 32
+    out = Image.new("RGBA", (src.width, src.height + extra))
+    out.paste(src, (0, extra))
+    draw = ImageDraw.Draw(out)
+    rng = random.Random(seed)
+    for x, slope, col, edge, width in crowns:
+        length = rng.randint(10, 29)
+        side = rng.choice((-1, 1))
+
+        def stem(h):
+            return pt(x + h*slope + side*4*(h/length)**2, extra + 6 - h)
+
+        draw.line([stem(0), stem(5)], "#" + col, width)
+        draw.line([stem(5),stem(length//2),stem(length)], "#" + col, max(1,width-1))
+        for h in range(length, 4, -7):
+            a,b = stem(h)
+            draw.point((a,b), "#" + edge)
+            side_leaf = rng.choice((-1,1))
+            span = rng.randint(6,12)
+            draw.line((a,b,a+side_leaf*span,b-3), "#" + col)
+            for i in range(2,span+1,3):
+                u,v = a+side_leaf*i, b-round(3*i/span)
+                draw.polygon([(u,v),(u+2*side_leaf,v),(u+side_leaf*rng.randint(3,6),v+rng.randint(2,6))], "#" + col)
+    return out
+
+
+bases = [sky, hills, canopy(mid, mid_crowns, 635), canopy(path, path_crowns, 1084)]

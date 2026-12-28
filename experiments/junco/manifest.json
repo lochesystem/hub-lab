@@ -3,7 +3,7 @@
   "code": "EXP-001",
   "name": "Junco",
   "subtitle": "Duas Lâminas",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "genre": "Ação e plataforma",
   "status": "Jogável",
   "tech": "Canvas 2D · JavaScript",
