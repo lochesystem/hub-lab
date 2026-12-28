@@ -26,3 +26,15 @@ for name, w, h, ay in [("junco",128,96,64), ("single",80,64,48)]:
     new = max(map(drift, range(695,719)))
     print(f"{name} · desvio máximo da silhueta em relação a (0, −15) · {old:.2f} → {new:.2f} px")
     assert new < 7 and new < old/3
+
+    # Compare actual ground contacts, not just the actor's world position.
+    def soles(idx):
+        u, v = idx % 16 * w, idx // 16 * h
+        return np.flatnonzero(alpha[v + ay, u:u+w]) - w // 2
+
+    standing = soles(615)
+    assert standing.min() < 0 < standing.max()
+    for idx in range(575, 587):
+        assert np.array_equal(standing, soles(idx)), (name, idx, soles(idx))
+        assert all(abs(hand[0]) <= 12 for hand in joints[idx][3:]), (name, idx)
+    print(f"{name} · 12 poses agachadas com os mesmos apoios do repouso")

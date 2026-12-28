@@ -67,7 +67,7 @@ def unarmed(p, t):
 
 
 for t in range(12):
-    p = Pose(hip=6, lean=4, feet=(-7, 0, 5, 0), fold=0.6, a=(-5, -4, 184), b=(6, -4, 3))
+    p = Pose(x=0, hip=8, lean=5, feet=(-5, 0, 5, 0), fold=0.6, a=(-5, -4, 184), b=(6, -4, 3))
     im = layer()
     rabbit(p, t)
     put(im, 0, 0, p, unarmed(p, t))

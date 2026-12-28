@@ -1,5 +1,9 @@
 # Histórico do Hub Lab
 
+## 0.3.2 · 28 de dezembro de 2026
+
+- Junco mantém os pés no mesmo lugar ao agachar e levantar, com uma ou duas adagas.
+
 ## 0.3.1 · 28 de dezembro de 2026
 
 - Junco mantém uma única camada de portais durante a subida e a descida. As copas dos bambus acompanham o cenário sem deslocar o piso.

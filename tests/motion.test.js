@@ -198,3 +198,23 @@ test('Junco • o salto continua imediato e o pouso absorve o peso sem bloquear 
   assert.equal(w.p.state, 'up');
   assert.equal(w.stats.jump, 2);
 });
+
+test('Junco • agachar e levantar parado preserva os apoios nos dois sentidos', () => {
+  for (const dir of [-1, 1]) {
+    const w = make();
+    w.p.dir = dir;
+    const { x, y } = w.p;
+    const frames = new Set();
+    for (let i = 0; i < 120; i++) {
+      tick(w, 0, '', 'down');
+      const p = w.p;
+      assert.deepEqual([p.x, p.y, p.dir, p.state], [x, y, dir, 'crouch']);
+      const [, , , near, far] = w.poses[p.frame];
+      assert.ok(near[0] <= 0 && far[0] > 0 && far[0] <= 12);
+      frames.add(p.frame);
+    }
+    assert.equal(frames.size, 12);
+    tick(w);
+    assert.deepEqual([w.p.x, w.p.y, w.p.dir, w.p.state], [x, y, dir, 'idle']);
+  }
+});
