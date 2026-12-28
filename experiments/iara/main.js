@@ -36,7 +36,7 @@ function box(g, c, x, y, w, h) {
   g.fillStyle = c;
   g.fillRect(Math.round(x), Math.round(y), w, h);
 }
-function landscape(g, art, cam, time, wet) {
+export function landscape(g, art, cam, time, wet) {
   const w = g.canvas.width;
   for (let i = 0; i < 7; i++) {
     const rate = [0, 0.025, 0.09, 0.19, 0.12, 1, 1.16][i];
@@ -97,7 +97,7 @@ function bell(g, x, y, on, t) {
     for (let i = 0; i < 4; i++)
       box(g, white, x + Math.sin(t * 2 + i * 5) * 9, y + 9 - ((i * 7 + t * 12) % 22), 1, 1);
 }
-function hero(g, art, p, x, y, debug) {
+export function hero(g, art, p, x, y, debug) {
   const f = sample(p, art),
     sx = Math.round(x + p.dir * f.dx),
     sy = Math.round(y);

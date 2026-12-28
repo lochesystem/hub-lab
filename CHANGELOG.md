@@ -1,5 +1,9 @@
 # Histórico do Hub Lab
 
+## 0.4.0 · 28 de dezembro de 2026
+
+- Novo teste Iara · Caçada com três ondas, dois inimigos e combate com adagas, arco e dash elétrico. O percurso dos sinos permanece no catálogo.
+
 ## 0.3.2 · 28 de dezembro de 2026
 
 - Junco mantém os pés no mesmo lugar ao agachar e levantar, com uma ou duas adagas.

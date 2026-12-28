@@ -93,7 +93,7 @@ function frame(inner) {
     hints() +
     '</div><div>' +
     (page === 'home'
-      ? '<span class="ver">HUB LAB &nbsp; / &nbsp; v0.3.2</span>'
+      ? '<span class="ver">HUB LAB &nbsp; / &nbsp; v0.4.0</span>'
       : '<button id="back">‹ Voltar</button>') +
     '</div></div>'
   );
@@ -230,10 +230,10 @@ function build() {
   if (page === 'about')
     return sheet(
       'Sobre o laboratório',
-      'TWIN TAILS  /  0.3.2',
+      'TWIN TAILS  /  0.4.0',
       cols(
         '<div style="margin:38px 0">' + logo() + '</div><p>' + about + '</p>',
-        '<div class="eyebrow">EXPERIMENTOS</div><h2>Junco e Iara</h2><p>Treine combos de adagas com Junco ou teste os saltos de Iara no cais. Use Trocar experimento no catálogo.</p><div class="inset note">A pausa permite reiniciar ou voltar ao Hub.</div>' +
+        '<div class="eyebrow">EXPERIMENTOS</div><h2>Junco e Iara</h2><p>Treine com Junco, atravesse o cais com Iara ou enfrente a Caçada. Use Trocar experimento no catálogo.</p><div class="inset note">A pausa permite reiniciar ou voltar ao Hub.</div>' +
           list([button('Voltar', back, 'back')])
       )
     );
@@ -360,7 +360,7 @@ function controlsPage() {
         list([button('Configurar GameSir', go('mapping'), 'pad'), button('Voltar', back, 'back')]),
       '<div>' +
         lines(table.slice(6)) +
-        '</div><div class="inset note">Iara • A salta, B faz o mortal e LB anda. Veja os comandos de cada teste na ficha do catálogo.</div>'
+        '</div><div class="inset note">Iara • No percurso, B faz o mortal. Na Caçada, B dispara o dash. Veja os comandos de cada teste na ficha do catálogo.</div>'
     )
   );
 }

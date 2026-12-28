@@ -8,6 +8,12 @@ O Hub Lab reúne protótipos jogáveis da Twin Tails. Abra **Experimentos**, esc
 
 ![Tela inicial do Hub Lab com Junco no monitor](docs/images/hub.webp)
 
+## EXP-003 · Iara · Caçada
+
+[**Jogar a Caçada**](https://lochesystem.github.io/hub-lab/?experiment=cacada) · [**Comandos e estudo**](docs/iara/cacada.md)
+
+Enfrente o Cão de Brasa e a Mariposa em três ondas com adagas, arco e dash elétrico.
+
 ## EXP-002 · Iara — Cais da Vazante
 
 [**Jogar Iara**](https://lochesystem.github.io/hub-lab/?experiment=iara) · [**Comparar poses**](https://lochesystem.github.io/hub-lab/experiments/iara/visor.html) · [**Caderno de estudos**](docs/iara/README.md) · [**Guia técnico**](docs/iara/tecnica.md)

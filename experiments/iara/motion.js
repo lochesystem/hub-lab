@@ -41,10 +41,14 @@ export function initial() {
   };
 }
 const gravity = 936;
+const standardDecks = decks,
+  standardBells = bells;
 function moveToward(v, target, amount) {
   return v + clamp(target - v, -amount, amount);
 }
-export function advance(p, dt, i, emit = () => {}) {
+export function advance(p, dt, i, emit = () => {}, terrain = null) {
+  const decks = terrain?.platforms ?? standardDecks,
+    bells = terrain?.targets ?? standardBells;
   p.time += dt;
   p.timer += dt;
   const axis = Math.abs(i.axis) > 0.12 ? i.axis : 0;

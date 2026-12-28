@@ -10,4 +10,9 @@ export const catalog = [
     manifest: new URL('../experiments/iara/manifest.json', import.meta.url),
     import: () => import('../experiments/iara/main.js'),
   },
+  {
+    id: 'cacada',
+    manifest: new URL('../experiments/cacada/manifest.json', import.meta.url),
+    import: () => import('../experiments/cacada/main.js'),
+  },
 ];
