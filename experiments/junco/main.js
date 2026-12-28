@@ -196,7 +196,7 @@ export function create(ctx, art) {
     if (p.x < 202)
       return pad
         ? 'A  Saltar   •   B  Esquiva   •   X / Y  Atacar'
-        : 'A D  Mover   •   Espaço  Saltar   •   Tab  Combos';
+        : 'A D  Mover   •   C  Andar   •   Espaço  Saltar';
     if (p.x > 345 && p.x < 515)
       return pad
         ? 'A   →   A   →   B     Salto duplo e esquiva'

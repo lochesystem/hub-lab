@@ -8,7 +8,7 @@ Consulte o [guia das folhas e da exportação](iara/tecnica.md) e o [histórico 
 
 ## Junco e cenário
 
-A animação de Junco parte das poses do projeto de demonstração da Twin Tails. O arquivo [Junco.aseprite](../experiments/junco/art/Junco.aseprite) guarda a sequência em camadas. São 575 quadros, 24 camadas e 20 etiquetas. O jogo acrescenta 40 quadros para as poses de parede, agachamento e giro do salto duplo.
+A animação de Junco parte das poses do projeto de demonstração da Twin Tails. O arquivo [Junco.aseprite](../experiments/junco/art/Junco.aseprite) guarda a sequência em camadas. São 575 quadros, 24 camadas e 20 etiquetas. O jogo preserva os 40 quadros adicionais originais e inclui 128 novas células de locomoção. A revisão de movimento é gerada por `tools/atlas/movement.py` nos dois PNGs e no JSON. O projeto Aseprite permanece como fonte histórica. Para regenerar só a extensão, execute `python3 tools/atlas/movement.py` na raiz.
 
 ```sh
 python3 -m pip install pillow numpy
@@ -20,7 +20,7 @@ No Windows, entre em cada diretório e execute `py game.py`. Os caminhos de saí
 
 | Saída | Uso |
 | --- | --- |
-| `experiments/junco/art/junco.png` | Atlas com 615 poses, 16 colunas, células de 128 × 96 e pivô em (64, 64). |
+| `experiments/junco/art/junco.png` | Atlas com 743 células, 16 colunas, células de 128 × 96 e pivô em (64, 64). |
 | `single.png` | Variante compacta sem a lâmina fria para o lançamento independente. |
 | `joints.json` | Deslocamento, direção, cabos e pontas das duas lâminas por quadro. |
 | `post.png` | Animação do alvo de treino. |

@@ -147,3 +147,54 @@ test('Teto da arena mantém as orelhas visíveis com gravidade mínima', () => {
   }
   assert.equal(w.p.y, 107);
 });
+
+test('Junco • caminhada pelo teclado e transição por distância sem reiniciar a passada', () => {
+  const w = make();
+  run(w, 27, 1, 'walk');
+  assert.equal(w.p.state, 'walk');
+  assert.ok(Math.abs(w.p.stride - (w.p.x - 52)) < 1e-6);
+  const seen = new Set();
+  for (let n = 0; n < 64; n++) {
+    const { stride, x } = w.p;
+    tick(w, 1);
+    const step = w.p.state === 'walk' ? 1 : 3;
+    assert.ok(Math.abs(w.p.stride - ((stride + (w.p.x - x) / step) % 16)) < 1e-6);
+    if (w.p.state === 'run') seen.add(w.p.frame);
+  }
+  assert.equal(seen.size, 16);
+});
+
+test('Junco • giro de 24 poses nos dois sentidos, com inversão de comando no ar', () => {
+  for (const dir of [-1, 1]) {
+    const w = make();
+    w.reset(120);
+    tick(w, dir, 'jump', 'jump');
+    run(w, 25, 0, 'jump');
+    tick(w, dir, 'jump', 'jump');
+    const seen = new Set();
+    while (w.p.state === 'roll') {
+      assert.equal(w.p.rollDir, dir);
+      seen.add(w.p.frame);
+      tick(w, -dir, '', 'jump');
+    }
+    assert.deepEqual(
+      [...seen],
+      Array.from({ length: 24 }, (_, i) => 695 + i)
+    );
+    run(w, 100);
+    assert.ok(w.p.ground);
+    assert.equal(w.p.state, 'idle');
+  }
+});
+
+test('Junco • o salto continua imediato e o pouso absorve o peso sem bloquear a próxima ação', () => {
+  const w = make();
+  tick(w, 0, 'jump', 'jump');
+  assert.ok(w.p.y < floor && w.p.frame === 663);
+  for (let i = 0; i < 110 && !w.p.ground; i++) tick(w, 0, '', 'jump');
+  assert.equal(w.p.state, 'land');
+  assert.equal(w.p.frame, 687);
+  tick(w, 0, 'jump', 'jump');
+  assert.equal(w.p.state, 'up');
+  assert.equal(w.stats.jump, 2);
+});

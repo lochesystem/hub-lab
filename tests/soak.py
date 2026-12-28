@@ -50,7 +50,7 @@ with sync_playwright() as driver:
        const app=window.lab;
        if(app.page==='play'){
         const w=app.game.world,p=w.p;
-        if(!Number.isFinite(p.x+p.y+p.vx+p.vy)||p.x<7||p.x>2553||p.frame<0||p.frame>=615)throw Error('Estado inválido');
+        if(!Number.isFinite(p.x+p.y+p.vx+p.vy)||p.x<7||p.x>2553||p.frame<0||p.frame>=743)throw Error('Estado inválido');
         if(w.boxes.length>2||app.game.view.bits.length>135)throw Error('Limite de efeitos');
         if(cycle!==session&&tick>0){
          press('Escape');session=cycle;transitions++;loop=0;

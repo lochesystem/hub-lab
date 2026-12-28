@@ -362,10 +362,11 @@ export class View {
       sprite(g, art, a.k, a.x, a.y, a.f, a.one);
     }
     g.globalAlpha = 1;
+    const facing = p.state === 'roll' ? p.rollDir : p.dir;
     if (w.blade) {
       const b = w.blade;
       const [u, v] = art.poses[p.frame][4],
-        sx = p.x + p.dir * u,
+        sx = p.x + facing * u,
         sy = p.y + v;
       const middle = (sx + b.x) / 2,
         low = (sy + b.y) / 2 + Math.min(3, Math.abs(b.x - sx) / 12);
@@ -374,7 +375,13 @@ export class View {
       dagger(g, b.x, b.y, b.state === 'out' ? b.rot : b.dir > 0 ? 0 : Math.PI);
     }
     if (p.inv && !p.dead && !p.dash && Math.floor(t * 15) % 2) g.globalAlpha = 0.6;
-    sprite(g, art, p.frame, p.x, p.y, p.dir, !!w.blade);
+    sprite(g, art, p.frame, p.x, p.y, facing, !!w.blade);
+    if (w.opt.stats && p.state === 'roll') {
+      const cx = p.x + facing * 3,
+        cy = p.y - 15;
+      rect(g, cx - 3, cy, 7, 1, '#ffde63');
+      rect(g, cx, cy - 3, 1, 7, '#ffde63');
+    }
     g.globalAlpha = 1;
     if (p.power)
       for (let j = 0; j < 4; j++) rect(g, p.x + Math.sin(t * 10 + j) * 9, p.y - 10 - j * 6, 2, 2, mint);

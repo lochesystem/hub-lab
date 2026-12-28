@@ -53,7 +53,11 @@ export class World {
       airDash: true,
       anim: 0,
       state: 'idle',
-      frame: 0,
+      frame: 615,
+      stride: 0,
+      rollDir: 1,
+      rotation: 0,
+      landingTime: 0,
       wall: 0,
       wallCd: 0,
       land: 0,
@@ -474,6 +478,7 @@ export class World {
     this.boxes = [];
     p.hp--;
     p.stun = 0.29;
+    p.roll = 0;
     p.inv = 0.9;
     p.vx = dir * 110;
     p.vy = -105;
@@ -572,7 +577,7 @@ export class World {
       p.lock = !p.lock;
       this.emit('lock', p.lock);
     }
-    const ax = I.axis,
+    const ax = I.down('walk') ? clamp(I.axis, -0.24, 0.24) : I.axis,
       was = p.ground;
     if (was) {
       p.coyote = 0.1;
@@ -626,6 +631,7 @@ export class World {
         p.vx = -p.wall * 222;
         p.dir = -p.wall;
         p.wallCd = 0.15;
+        p.roll = 0;
         p.vy = -o.jump * 1.03;
         p.air = true;
         p.airDash = true;
@@ -636,7 +642,9 @@ export class World {
       } else if (p.air) {
         p.vy = -o.jump * 0.91;
         p.air = false;
-        p.roll = 0.32;
+        p.roll = 0.4;
+        p.rotation = 0;
+        p.rollDir = Math.abs(ax) > 0.07 && !p.lock ? sign(ax) : p.dir;
         this.stat('double');
       }
       p.coyote = 0;
@@ -692,10 +700,12 @@ export class World {
         p.dir = sign(ax);
       }
       const target = Math.abs(ax) < 0.05 ? 0 : ax * (p.guard ? 48 : crouch ? 44 : o.run);
-      if (!target && Math.abs(p.vx) > 130 && p.ground) p.brake = 0.108;
+      if (target) p.brake = 0;
+      else if (Math.abs(p.vx) > 130 && p.ground && !p.brake) p.brake = 0.133;
       p.vx = approach(p.vx, target, (was ? (target ? 1800 : 2200) : 1330) * dt);
     } else if (p.stun) p.vx = approach(p.vx, 0, 275 * dt);
     else if (p.attack) p.vx = approach(p.vx, 0, 1100 * dt);
+    const lastX = p.x;
     this.moveX(p.vx * dt);
     const scripted = p.attack && this.poses[p.frame]?.[1] > 0 && [2, 3, 5].includes(p.attack.idx);
     if (!p.dash && !scripted) {
@@ -708,8 +718,9 @@ export class World {
     }
     const speed = p.vy;
     this.moveY(p.vy * dt);
+    if (p.ground || (p.wall && p.vy > 0) || p.guard) p.roll = 0;
     if (!was && p.ground && speed > 90) {
-      p.land = clamp(speed / 4000, 0.05, 0.115);
+      p.landingTime = p.land = ax ? 0.083 : clamp(speed / 2000, 0.1, 0.175);
       p.roll = 0;
       this.emit('land', speed);
     }
@@ -719,16 +730,16 @@ export class World {
     }
     if (p.ground) this.check = checkpoints.filter((x) => x <= p.x).at(-1) || 52;
     this.projectile(dt);
-    this.pose(dt, crouch);
+    this.pose(dt, crouch, Math.abs(p.x - lastX));
     return true;
   }
-  pose(dt, crouch) {
+  pose(dt, crouch, distance = 0) {
     const p = this.p;
     const state = animationState(p, crouch);
     if (state !== p.state) {
       p.state = state;
       p.anim = 0;
-      p.step = 0;
+      if (state !== 'run' && state !== 'walk') p.stride = 0;
     }
     p.anim += dt * this.opt.anim;
     const loop = (start, n, fps) => start + (Math.floor(p.anim * fps) % n);
@@ -737,41 +748,64 @@ export class World {
         p.frame = combos[p.attack.idx].start + p.attack.frame;
         break;
       case 'run':
-        p.frame = loop(60, 8, Math.abs(p.vx) / 3);
+      case 'walk': {
+        // Both cycles contact on 0 and 8. Track travel relative to the supporting deck.
+        const running = state === 'run';
+        const previous = Math.floor(p.stride / 8);
+        p.stride += (distance * this.opt.anim) / (running ? 3 : 1);
+        if (Math.floor(p.stride / 8) !== previous) this.emit('foot');
+        p.stride %= 16;
+        p.frame = (running ? 647 : 631) + Math.floor(p.stride);
         break;
-      case 'walk':
-        p.frame = loop(48, 12, Math.min(55, Math.abs(p.vx)));
-        break;
-      case 'jump':
+      }
       case 'up':
-        p.frame = 96 + Math.min(6, Math.floor(p.anim * 34));
+        // Begin compressed on the input tick. No added input delay.
+        p.frame = 663 + Math.min(7, Math.floor(p.anim * 32));
         break;
       case 'apex':
-        p.frame = loop(103, 5, 28);
+        p.frame = 671 + Math.floor(clamp((p.vy + 45) / 105, 0, 0.999) * 6);
         break;
       case 'fall':
-        p.frame = loop(108, 6, 24);
+        p.frame = 677 + Math.min(9, Math.floor((p.vy - 60) / 30));
         break;
       case 'dash':
         p.frame = 128 + Math.floor(clamp(1 - (p.dash * 1000) / this.opt.dashTime, 0, 1) * 13);
         break;
       case 'wall':
-        p.frame = loop(587, 12, 16);
+        p.frame = loop(735, 8, 14);
         break;
-      case 'roll':
-        p.frame = 599 + Math.min(15, Math.floor((0.32 - p.roll) * 50));
+      case 'roll': {
+        // Finish opening before a high platform. Don't reverse when leaving its edge.
+        let phase = 1 - p.roll / 0.4;
+        if (p.vy > 0) {
+          for (const deck of this.platforms) {
+            if (
+              deck.y < p.y ||
+              p.x + 6 <= deck.x ||
+              p.x - 6 >= deck.x + deck.w ||
+              (deck.type === 'pass' && p.drop)
+            )
+              continue;
+            const seconds =
+              (Math.sqrt(p.vy ** 2 + 2 * this.opt.gravity * (deck.y - p.y)) - p.vy) / this.opt.gravity;
+            phase = Math.max(phase, 1 - seconds / 0.22);
+          }
+        }
+        p.rotation = Math.max(p.rotation, phase);
+        p.frame = 695 + Math.min(23, Math.floor(p.rotation * 24 + 1e-8));
         break;
+      }
       case 'turn':
-        p.frame = 80 + Math.min(7, Math.floor(p.anim * 94));
+        p.frame = 727 + Math.min(7, Math.floor(p.anim * 100));
         break;
       case 'crouch':
         p.frame = loop(575, 12, 13);
         break;
       case 'brake':
-        p.frame = 68 + Math.min(11, Math.floor(p.anim * 107));
+        p.frame = 719 + Math.min(7, Math.floor(p.anim * 60));
         break;
       case 'land':
-        p.frame = 114 + Math.min(8, Math.floor(p.anim * 88));
+        p.frame = 687 + Math.min(7, Math.floor(8 * (1 - p.land / p.landingTime)));
         break;
       case 'guard':
         p.frame = 149 + Math.min(8, Math.floor(p.anim * 56));
@@ -780,14 +814,7 @@ export class World {
         p.frame = 161 + Math.min(14, Math.floor(p.anim * 50));
         break;
       default:
-        p.frame = loop(0, 48, 18);
-    }
-    if (state === 'walk' || state === 'run') {
-      p.step += Math.abs(p.vx) * dt;
-      if (p.step >= (state === 'run' ? 19 : 12)) {
-        p.step = 0;
-        this.emit('foot');
-      }
+        p.frame = loop(615, 16, 9);
     }
   }
 }

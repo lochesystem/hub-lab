@@ -18,13 +18,15 @@ Acenda cinco sinos em seis plataformas. No perfil Xbox, use **LB** para andar, *
 
 ## EXP-001 · Junco — Duas Lâminas
 
+[**Movimento 0.3 · testes e comparação com a versão anterior**](docs/junco.md#movimento-03--aplicação-do-estudo-da-iara)
+
 O primeiro experimento combina plataforma lateral e combate com duas adagas. Atravesse os bambuzais, suba o poço pelas paredes e treine em sete alvos. Para ir direto à luta, use **Pausa → Escolher trecho → Pátio de treino**. Prefere praticar um golpe específico? Entre em **Lista de combos** e selecione a sequência.
 
 ![Junco no pátio de treino](docs/images/junco.webp)
 
 | Ação | GameSir · perfil Xbox | Teclado |
 | --- | --- | --- |
-| Mover / correr | Analógico esquerdo ou direcional | A / D ou setas |
+| Andar / correr | Inclinação leve / total ou direcional | C + direção para andar, A / D ou setas para correr |
 | Agachar / descer da passarela | ↓ / ↓ + A | S / S + Espaço |
 | Saltar, saltar no ar ou na parede | A | Espaço |
 | Esquivar no chão ou no ar | B | L |

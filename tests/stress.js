@@ -30,7 +30,7 @@ for (let j = 0; j < profiles.length; j++) {
     const p = w.p;
     assert.ok(Number.isFinite(p.x + p.y + p.vx + p.vy));
     assert.ok(p.x >= 7 && p.x <= width - 7 && p.y >= 50 && p.y <= 550);
-    assert.ok(p.frame >= 0 && p.frame < 615 && w.boxes.length <= 2);
+    assert.ok(p.frame >= 0 && p.frame < 743 && w.boxes.length <= 2);
     for (const o of w.platforms) {
       if (o.type === 'pass' || !overlaps(body(p), o)) continue;
       const depth = Math.min(p.y - o.y, o.y + o.h - p.y + p.h, o.x + o.w - p.x + 6, p.x + 6 - o.x);

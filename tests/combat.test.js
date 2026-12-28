@@ -4,7 +4,7 @@ import { combos } from '../experiments/junco/combat.js';
 import { make, run, tick, sequence, poses } from './world.js';
 
 test('Atlas completo e âncoras finitas para as duas mãos', () => {
-  assert.equal(poses.length, 615);
+  assert.equal(poses.length, 743);
   for (const p of poses) {
     assert.equal(p.length, 5);
     assert.ok(p.flat().every(Number.isFinite));

@@ -1,5 +1,10 @@
 # Histórico do Hub Lab
 
+## 0.3.0 · 28 de dezembro de 2026
+
+- Junco recebe 128 células de movimento, caminhada com C, passadas por distância, pouso variável e giro com centro corrigido.
+- [Roteiro do teste e medidas de desvio](docs/junco.md#movimento-03--aplicação-do-estudo-da-iara) para as duas variantes de adaga.
+
 ## 0.2.0 · 28 de dezembro de 2026
 
 - EXP-002 Iara com seis animações, seis plataformas, cinco sinos, dois climas e inspeção de trajetória.

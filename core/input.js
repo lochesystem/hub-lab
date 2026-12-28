@@ -16,6 +16,7 @@ export const padDefault = {
 export const bindings = {
   ArrowLeft: 'left',
   KeyA: 'left',
+  KeyC: 'walk',
   ArrowRight: 'right',
   KeyD: 'right',
   ArrowDown: 'down',

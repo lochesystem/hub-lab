@@ -107,3 +107,6 @@ for j, i in enumerate([*range(0, 24), *range(60, 68), *range(215, 271, 2)]):
     y = i // 16 * 96
     peek.alpha_composite(sheet.crop((x + 40, y + 23, x + 88, y + 71)), (48 * (j % 10), 48 * (j // 10)))
 peek.save("../../assets/branding/idle.png", optimize=True)
+
+from movement import extend
+extend()
