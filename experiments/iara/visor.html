@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    Iara • Oficina de movimento</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 24px 12px;
+      background: #121c2d;
+      color: #ffefcc;
+      max-width: 760px;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    small {
+      letter-spacing: 0.16em;
+      color: #ffb665;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 4px 0 16px;
+      font-size: 32px;
+    }
+    nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    button {
+      font: inherit;
+      background: #273952;
+      color: inherit;
+      padding: 9px 12px;
+      border: 1px solid #53607a;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    button[aria-pressed='true'] {
+      background: #92eecf;
+      color: #101526;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      margin: auto;
+      max-width: 100%;
+      height: auto;
+    }
+    #num {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+    }
+    #num button {
+      padding: 6px 0;
+    }
+    p {
+      color: #c3d4e6;
+      font-size: 14px;
+    }
+    #wrap {
+      background: #19273c;
+      border-radius: 10px;
+    }
+    #stat {
+      font: 14px monospace;
+      color: #92eecf;
+    }
+    #num {
+      gap: 4px;
+    }
+    #num button {
+      font-size: 14px;
+    }
+    #tabs button {
+      flex: auto;
+    }
+    button {
+      font-size: 15px;
+      padding: 8px;
+    }
+    #stat {
+      line-height: 1.6;
+    }
+    canvas {
+      background: #354964;
+    }
+    h1 {
+      font-size: 28px;
+    }
+    body {
+      padding-top: 14px;
+    }</style
+  ><small>TWIN TAILS &nbsp; / &nbsp; IARA</small>
+  <h1>Oficina de movimento</h1>
+  <nav id="tabs"></nav>
+  <div id="wrap"><canvas id="c" width="156" height="128"></canvas></div>
+  <nav>
+    <button id="play">Pausar</button><button id="prev">Anterior</button><button id="next">Próxima</button
+    ><button id="mark">Eixo</button><button id="pin">Fixar centro</button
+    ><button id="ghost">Sobrepor</button><button id="before">Antes</button>
+  </nav>
+  <div id="stat"></div>
+  <nav id="num"></nav>
+  <p id="review"></p>
+  <p>
+    Use <b>Eixo</b> para marcar o centro de massa estimado. Em <b>Fixar centro</b>, a marca fica parada e
+    o cenário sai de vista. Experimente no mortal para conferir se a Iara gira em torno do corpo.
+    <b>Sobrepor</b> exibe a pose anterior.
+  </p>
+  <p>
+    O salto duplo recebe um segundo impulso no ar. A trajetória vertical fica separada dos desenhos para
+    permitir ajustes de altura e gravidade no jogo.
+  </p>
+  <p>
+    <a style="color: #92eecf" href="../../?experiment=iara">Jogar no cais</a> ·
+    <a style="color: #92eecf" href="https://github.com/lochesystem/hub-lab/blob/main/docs/iara/README.md"
+      >Caderno de desenvolvimento</a
+    >
+  </p>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      g = $('c').getContext('2d'),
+      im = new Image(),
+      walk = new Image();
+    const [meta, paths] = await Promise.all(
+      ['motion', 'trajectory'].map((n) => fetch('./art/' + n + '.json').then((r) => r.json()))
+    );
+    for (let n = 0; n < 2; n++) {
+      const name = ['Andar', 'Correr'][n],
+        duration = n ? 2 : 4;
+      paths[name] = [];
+      for (let i = 0; i < 16; i++) {
+        const index = meta.length;
+        meta.push({
+          name,
+          tick: i * duration,
+          frame: i,
+          duration,
+          center: [39, 32],
+          sprite: n * 16 + i,
+        });
+        for (let j = 0; j < duration; j++) paths[name].push({ index, x: 1, height: -8 });
+      }
+    }
+    const keys = Object.keys(paths);
+    const old = ['braco', 'tecido', 'maos'].map((n) => {
+      const a = new Image();
+      a.src = '../../docs/iara/' + n + '.png';
+      return a;
+    });
+    let before = false;
+    $('before').onclick = () => (before = !before);
+    let sel = 0,
+      rows = [],
+      path = [],
+      tick = 0,
+      play = true,
+      mark = false,
+      pin = false,
+      ghost = false,
+      last = 0;
+    const press = (id, v) => $(id).setAttribute('aria-pressed', v);
+    function choose(j) {
+      sel = j;
+      before = false;
+      $('review').textContent = [
+        'Compare o braço levantado com a mão relaxada ao lado do quadril.',
+        'Veja as mãos no preparo e na recuperação.',
+        'Confira a compressão antes do segundo impulso e a volta ao repouso.',
+        'Fixe o centro. Na pose 15, compare a curvatura da túnica e a projeção da bainha.',
+        'Observe a separação entre mão e braçadeira.',
+        'Compare o punho da frente e a sombra da mão distante.',
+      ][j];
+      tick = 0;
+      rows = meta.filter((a) => a.name === keys[j]);
+      path = paths[keys[j]];
+      play = true;
+      $('num').replaceChildren();
+      rows.forEach((p, i) => {
+        let b = document.createElement('button');
+        b.textContent = i + 1;
+        b.onclick = () => go(i);
+        $('num').append(b);
+      });
+      Array.from($('tabs').children).forEach((el, i) => el.setAttribute('aria-pressed', i === j));
+      resize();
+    }
+    function resize() {
+      let z = pin || sel === 0 || sel > 3 ? 82 : 128,
+        w = pin || sel === 0 || sel > 3 ? 100 : 156;
+      $('c').height = z;
+      $('c').width = w;
+      $('c').style.width = w * Math.max(1, Math.floor($('wrap').clientWidth / w)) + 'px';
+    }
+    window.onresize = resize;
+    function go(i) {
+      play = false;
+      tick = rows[(i + rows.length) % rows.length].tick;
+    }
+    function state() {
+      return meta[path[Math.floor(tick)].index];
+    }
+    $('prev').onclick = () => go(state().frame - 1);
+    $('next').onclick = () => go(state().frame + 1);
+    $('play').onclick = () => (play = !play);
+    $('mark').onclick = () => (mark = !mark);
+    $('pin').onclick = () => {
+      pin = !pin;
+      if (pin) mark = true;
+      resize();
+    };
+    $('ghost').onclick = () => (ghost = !ghost);
+    ['Repouso', 'Salto', 'Duplo', 'Mortal', 'Andar', 'Correr'].forEach((v, i) => {
+      let b = document.createElement('button');
+      b.textContent = v;
+      b.onclick = () => choose(i);
+      $('tabs').append(b);
+    });
+    function draw(now) {
+      if (play) tick = (tick + Math.min(100, now - last) * 0.06) % path.length;
+      last = now;
+      let m = state(),
+        i = m.frame,
+        w = g.canvas.width,
+        h = g.canvas.height;
+      g.clearRect(0, 0, w, h);
+      if (!pin) {
+        g.fillStyle = '#91b1bc';
+        g.fillRect(0, h - 12, w, 1);
+      }
+      function sprite(t, alpha) {
+        let a = path[t],
+          p = meta[a.index],
+          x = Math.round(pin ? w / 2 - p.center[0] : w / 2 - 40 + a.x),
+          y = Math.round(pin ? h / 2 - p.center[1] : h - 76 - a.height);
+        g.globalAlpha = alpha;
+        if (sel > 3)
+          g.drawImage(
+            before ? old[2] : walk,
+            (p.sprite % 8) * 80,
+            Math.floor(p.sprite / 8) * 64,
+            80,
+            64,
+            x,
+            y,
+            80,
+            64
+          );
+        else
+          g.drawImage(
+            before ? old[sel === 3 ? 1 : 0] : im,
+            (a.index % 8) * 80,
+            Math.floor(a.index / 8) * 80,
+            80,
+            80,
+            x,
+            y,
+            80,
+            80
+          );
+        g.globalAlpha = 1;
+        if (alpha === 1 && mark) {
+          let u = Math.round(x + p.center[0]),
+            v = Math.round(y + p.center[1]);
+          g.fillStyle = '#151427';
+          g.fillRect(u - 3, v - 1, 7, 3);
+          g.fillRect(u - 1, v - 3, 3, 7);
+          g.fillStyle = '#ffed63';
+          g.fillRect(u - 3, v, 7, 1);
+          g.fillRect(u, v - 3, 1, 7);
+        }
+      }
+      if (ghost) sprite(rows[(i + rows.length - 1) % rows.length].tick, 0.27);
+      sprite(Math.floor(tick), 1);
+      for (let [k, v] of Object.entries({ mark, pin, ghost, before })) press(k, v);
+      $('play').textContent = play ? 'Pausar' : 'Reproduzir';
+      $('stat').textContent =
+        (before ? 'Antes · ' : 'Atual · ') +
+        'Pose ' +
+        (i + 1) +
+        '/' +
+        rows.length +
+        ' · ' +
+        Math.round((m.duration * 1000) / 60) +
+        ' ms · ' +
+        (sel > 3
+          ? sel === 5 && i % 8 >= 5
+            ? 'Suspensão'
+            : 'Apoio'
+          : m.air
+            ? 'No ar'
+            : sel === 0
+              ? 'Repouso'
+              : i < 5
+                ? 'Preparação'
+                : 'Aterrissagem') +
+        (sel === 3 && m.air ? ' · ' + m.angle + '°' : '');
+      Array.from($('num').children).forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+      requestAnimationFrame(draw);
+    }
+    im.src = './art/Iara.png';
+    walk.src = './art/Passada.png';
+    await Promise.all([im.decode(), walk.decode(), ...old.map((i) => i.decode())]);
+    choose(0);
+    requestAnimationFrame(draw);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        go(state().frame + (e.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+  </script>
+</html>

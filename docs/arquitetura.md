@@ -12,6 +12,7 @@ A aplicação usa HTML, CSS e módulos ES nativos. O mesmo diretório funciona n
 | Áudio | Desbloqueio, volumes, efeitos, redução na pausa | `core/audio.js` |
 | Preferências | Leitura e gravação locais | `core/storage.js` |
 | Experimento | Estado, arte, física e regras de combate | `experiments/junco/` |
+| Iara | Locomoção, plataformas, sinos e visor | [Guia técnico](iara/tecnica.md) |
 | Desenvolvimento | Exportadores, validação e captura | `tools/`, `tests/`, `.github/workflows/` |
 
 ## Ciclo de vida

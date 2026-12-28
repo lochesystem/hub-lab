@@ -2,6 +2,10 @@
 
 As imagens, fontes e faixas utilizadas durante a partida estão no próprio repositório. Os geradores abaixo sobrescrevem as respectivas saídas. Antes de rodar, preserve em outra cópia qualquer alteração manual.
 
+## Iara e o cais
+
+Consulte o [guia das folhas e da exportação](iara/tecnica.md) e o [histórico visual](iara/README.md#comparacao).
+
 ## Junco e cenário
 
 A animação de Junco parte das poses do projeto de demonstração da Twin Tails. O arquivo [Junco.aseprite](../experiments/junco/art/Junco.aseprite) guarda a sequência em camadas. São 575 quadros, 24 camadas e 20 etiquetas. O jogo acrescenta 40 quadros para as poses de parede, agachamento e giro do salto duplo.

@@ -1,0 +1,3 @@
+{
+ "id":"iara","code":"EXP-002","name":"Iara","subtitle":"Cais da Vazante","version":"0.2.0","genre":"Movimento","status":"Jogável","tech":"Canvas 2D","inputs":["Controle","Teclado","Toque"],"description":"Atravesse o cais, acenda cinco sinos e compare os três saltos. Alterne o clima e veja o eixo do mortal."
+}

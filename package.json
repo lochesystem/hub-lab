@@ -3,11 +3,11 @@
   "description": "Laboratório de jogos da Twin Tails",
   "private": true,
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scripts": {
     "start": "python3 -m http.server 8080",
     "test": "node --test tests/*.test.js",
-    "test:browser": "python3 tests/browser.py && python3 tests/catalog.py",
+    "test:browser": "python3 tests/browser.py && python3 tests/catalog.py && python3 tests/iara_browser.py",
     "test:stress": "node tests/stress.js",
     "test:soak": "python3 tests/soak.py",
     "capture": "python3 tools/capture.py"

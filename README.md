@@ -8,6 +8,14 @@ O Hub Lab reúne protótipos jogáveis da Twin Tails. Abra **Experimentos**, esc
 
 ![Tela inicial do Hub Lab com Junco no monitor](docs/images/hub.webp)
 
+## EXP-002 · Iara — Cais da Vazante
+
+[**Jogar Iara**](https://lochesystem.github.io/hub-lab/?experiment=iara) · [**Comparar poses**](https://lochesystem.github.io/hub-lab/experiments/iara/visor.html) · [**Caderno de estudos**](docs/iara/README.md) · [**Guia técnico**](docs/iara/tecnica.md)
+
+Acenda cinco sinos em seis plataformas. No perfil Xbox, use **LB** para andar, **A** para saltar e repetir no ar, **B** para o mortal, **X** para o eixo e **Y** para o clima. No teclado use **Shift**, **Espaço**, **L**, **J** e **K**, respectivamente. O visor permite comparar as versões das mãos, do braço em repouso e da roupa durante o giro.
+
+![Iara no Cais da Vazante](docs/images/iara.png)
+
 ## EXP-001 · Junco — Duas Lâminas
 
 O primeiro experimento combina plataforma lateral e combate com duas adagas. Atravesse os bambuzais, suba o poço pelas paredes e treine em sete alvos. Para ir direto à luta, use **Pausa → Escolher trecho → Pátio de treino**. Prefere praticar um golpe específico? Entre em **Lista de combos** e selecione a sequência.

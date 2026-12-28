@@ -9,7 +9,7 @@ Exemplo para `experiments/orbita/manifest.json`. Mantenha título, resumo e list
 ```json
 {
   "id": "orbita",
-  "code": "EXP-002",
+  "code": "EXP-003",
   "name": "Órbita",
   "subtitle": "Estudo de movimento",
   "version": "0.1.0",
@@ -86,4 +86,4 @@ Com duas entradas, aparecem **Trocar experimento** e a navegação lateral no ca
 4. Rotacione a tela e navegue com o controle. Verifique se todas as ações anunciadas na ficha estão disponíveis.
 5. Acrescente testes do módulo a `tests/` e atualize o histórico.
 
-O teste [catalog.py](../tests/catalog.py) adiciona um segundo módulo temporariamente, simula uma falha e verifica o descarte da sessão. O catálogo de produção permanece intacto.
+O teste [catalog.py](../tests/catalog.py) adiciona um módulo adicional temporariamente, simula uma falha e verifica o descarte da sessão. O catálogo de produção permanece intacto.

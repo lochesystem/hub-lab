@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 import os, shutil, threading
 
 extra = """
-catalog.push({
+catalog.splice(1,0,{
  id:'sample',
  manifest:new URL('../sample.json',import.meta.url),
  import:()=>import('../sample.js')

@@ -1,5 +1,11 @@
 # Histórico do Hub Lab
 
+## 0.2.0 · 28 de dezembro de 2026
+
+- EXP-002 Iara com seis animações, seis plataformas, cinco sinos, dois climas e inspeção de trajetória.
+- Visor quadro a quadro com comparação das três revisões preservadas.
+- [Caderno de decisões de arte e movimento](docs/iara/README.md), projetos Aseprite, exportadores e testes de física, controles virtuais e toque.
+
 ## 0.1.0 · 28 de dezembro de 2026
 
 Primeira versão jogável do laboratório da Twin Tails.

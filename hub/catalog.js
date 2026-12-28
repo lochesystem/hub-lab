@@ -5,4 +5,9 @@ export const catalog = [
     manifest: new URL('../experiments/junco/manifest.json', import.meta.url),
     import: () => import('../experiments/junco/main.js'),
   },
+  {
+    id: 'iara',
+    manifest: new URL('../experiments/iara/manifest.json', import.meta.url),
+    import: () => import('../experiments/iara/main.js'),
+  },
 ];

@@ -93,7 +93,7 @@ function frame(inner) {
     hints() +
     '</div><div>' +
     (page === 'home'
-      ? '<span class="ver">HUB LAB &nbsp; / &nbsp; v0.1.0</span>'
+      ? '<span class="ver">HUB LAB &nbsp; / &nbsp; v0.2.0</span>'
       : '<button id="back">‹ Voltar</button>') +
     '</div></div>'
   );
@@ -230,10 +230,10 @@ function build() {
   if (page === 'about')
     return sheet(
       'Sobre o laboratório',
-      'TWIN TAILS  /  0.1.0',
+      'TWIN TAILS  /  0.2.0',
       cols(
         '<div style="margin:38px 0">' + logo() + '</div><p>' + about + '</p>',
-        '<div class="eyebrow">EXP-001</div><h2>Junco • Duas Lâminas</h2><p>Um coelho ninja e duas adagas. Teste a precisão dos saltos, combine ataques e ajuste a física pelo menu de pausa.</p><div class="inset note">Os seus ajustes ficam salvos neste navegador. A sala de testes pode ser reiniciada a qualquer momento.</div>' +
+        '<div class="eyebrow">EXPERIMENTOS</div><h2>Junco e Iara</h2><p>Treine combos de adagas com Junco ou teste os saltos de Iara no cais. Use Trocar experimento no catálogo.</p><div class="inset note">A pausa permite reiniciar ou voltar ao Hub.</div>' +
           list([button('Voltar', back, 'back')])
       )
     );
@@ -352,7 +352,7 @@ function controlsPage() {
       .join('');
   return sheet(
     'Controles',
-    'PADRÃO XBOX  /  TECLADO',
+    'JUNCO  ·  XBOX  /  TECLADO',
     cols(
       '<div>' +
         lines(table.slice(0, 6)) +
@@ -360,7 +360,7 @@ function controlsPage() {
         list([button('Configurar GameSir', go('mapping'), 'pad'), button('Voltar', back, 'back')]),
       '<div>' +
         lines(table.slice(6)) +
-        '</div><div class="inset note">Segure o salto para ir mais alto. Na parede, empurre o analógico contra ela e salte. Use ↓ + salto para descer de uma plataforma.</div>'
+        '</div><div class="inset note">Iara • A salta, B faz o mortal e LB anda. Veja os comandos de cada teste na ficha do catálogo.</div>'
     )
   );
 }
@@ -407,6 +407,7 @@ function mappingPage() {
   );
 }
 function mapRow(k, v) {
+  v = mod?.bindingNames?.[k] || v;
   return button(
     v,
     () => {

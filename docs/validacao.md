@@ -2,6 +2,8 @@
 
 Execute os comandos na raiz do repositório. Para jogar, basta um servidor HTTP. Os pacotes desta página são ferramentas de desenvolvimento.
 
+[Roteiro de Iara com controle](iara/README.md#percurso) · [Testes específicos de Iara](iara/tecnica.md)
+
 ## Testes automatizados
 
 Use Node.js 22 com npm e Python 3.12. Um ambiente virtual de Python ajuda a isolar a instalação.
