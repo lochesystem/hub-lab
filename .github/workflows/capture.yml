@@ -1,0 +1,40 @@
+name: Captura do Junco
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gravar:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[captura]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install playwright==1.55.0 imageio-ffmpeg==0.6.0
+      - name: Conferir publicação e registrar uma partida no Chrome
+        run: python -u tools/capture.py --pages
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junco-captura
+          path: |
+            reports/capture/take.json
+            reports/capture/screen.mp4
+            reports/capture/frame-0090.png
+            reports/capture/frame-0315.png
+            reports/capture/frame-0450.png
+            reports/capture/frame-0900.png
+            reports/capture/frame-1260.png
+            reports/capture/frame-1485.png
+            reports/capture/frame-2070.png
+            reports/capture/frame-2475.png
+            reports/capture/frame-3330.png
+          retention-days: 4
+          compression-level: 1
