@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { arena, foe, tick, frameFoe } from '../experiments/cacada/fight.js';
+import { arena, foe, tick, frameFoe, imminent } from '../experiments/cacada/fight.js';
 const times = JSON.parse(readFileSync('experiments/cacada/tempos.json'));
 function play(s, frames, button = '', hold = '', axis = 0) {
   for (let i = 0; i < frames; i++)
@@ -60,7 +60,7 @@ test('Caçada • X X X, comandos direcionais e salto sem plataformas', () => {
 test('Caçada • flecha só é solta depois de armar, alcança a mariposa', () => {
   const s = arena();
   s.foes = [foe(true, 180, 10)];
-  play(s, 118, 'y');
+  play(s, 94, 'y');
   assert.equal(s.shots.length, 0);
   assert.equal(s.foes[0].hp, 5);
   play(s, 85);
@@ -88,22 +88,22 @@ test('Caçada • oponente sinaliza antes de atacar, há invulnerabilidade e der
 test('Caçada • partida integral usando apenas comandos', () => {
   const s = arena(),
     actions = {
-      128: 'dash',
-      208: 'aim',
-      392: 'y',
-      524: 'x',
-      655: 'dash',
-      733: 'aim',
-      793: 'x',
-      830: 'x',
-      883: 'jump',
-      954: 'y',
+      106: 'guard',
+      120: 'x',
+      155: 'x',
+      185: 'x',
+      325: 'guard',
+      340: 'x',
+      453: 'dash',
+      550: 'y',
+      630: 'aim',
+      705: 'y',
     };
-  for (let i = 0; i < 1200; i++)
-    play(s, 2, actions[i], i === 524 ? 'up' : '', i === 655 ? 1 : i >= 883 && i < 928 ? -1 : 0);
+  for (let i = 0; i < 950; i++) play(s, 2, actions[i], i === 340 ? 'up' : '');
+  assert.equal(s.parries, 2);
   assert.equal(s.result, 'Cais protegido');
   assert.equal(s.kills, 4);
-  assert.equal(s.life, 4);
+  assert.equal(s.life, 3);
 });
 test('Caçada • o trote acompanha pixels percorridos e para em repouso', () => {
   for (const dir of [-1, 1]) {
@@ -112,7 +112,7 @@ test('Caçada • o trote acompanha pixels percorridos e para em repouso', () =>
     const e = foe(false, 160 - dir * 130, 10);
     s.foes = [e];
     const seen = new Set();
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 110; i++) {
       play(s, 1);
       const frame = frameFoe(e);
       seen.add(frame);
@@ -133,10 +133,10 @@ test('Caçada • arco aponta para cima e para baixo, acompanha a troca de lado 
       s.p.x = 160;
       const e = foe(fly, 160 - 110 * dir, 10);
       s.foes = [e];
-      play(s, 99, 'y');
+      play(s, 66, 'y');
       assert.equal(s.move.sight.dir, -dir);
       e.x = 160 + dir * 120;
-      play(s, 38);
+      play(s, 30);
       const sight = s.move.sight;
       assert.equal(sight.dir, dir);
       assert.equal(Math.sign(sight.row - 18), fly ? -1 : 1);
@@ -151,4 +151,32 @@ test('Caçada • arco aponta para cima e para baixo, acompanha a troca de lado 
       assert.deepEqual([a.dx, a.dy], vel);
       assert.equal(s.move.dir, dir);
     }
+});
+
+for (const fly of [false, true])
+  for (const dir of [-1, 1]) {
+    test('Aparo • brilho, contato, contra-ataque e recuperação ' + fly + ' ' + dir, () => {
+      const s = arena();
+      s.p.x = 160;
+      const e = foe(fly, 160 + dir * 99, 0);
+      s.foes = [e];
+      for (let i = 0; i < 220 && !imminent(e, s.p); i++) play(s, 1);
+      assert.ok(imminent(e, s.p));
+      s.dash = 1;
+      play(s, 28, 'guard');
+      assert.equal(s.life, 6);
+      assert.equal(s.parries, 1);
+      assert.equal(s.dash, 0);
+      assert.equal(e.state, 'open');
+      play(s, 45, 'x');
+      assert.equal(e.hp, e.max - 3);
+    });
+  }
+test('Aparo • segurar cedo não renova a janela nem absorve o dano', () => {
+  let s = arena();
+  play(s, 241, 'guard', 'guard');
+  assert.equal(s.parries, 0);
+  assert.equal(s.life, 5);
+  play(s, 1, 'guard');
+  assert.equal(s.guard, 0);
 });

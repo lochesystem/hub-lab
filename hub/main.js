@@ -93,7 +93,7 @@ function frame(inner) {
     hints() +
     '</div><div>' +
     (page === 'home'
-      ? '<span class="ver">HUB LAB &nbsp; / &nbsp; v0.4.1</span>'
+      ? '<span class="ver">HUB LAB &nbsp; / &nbsp; v0.5.0</span>'
       : '<button id="back">‹ Voltar</button>') +
     '</div></div>'
   );
@@ -230,7 +230,7 @@ function build() {
   if (page === 'about')
     return sheet(
       'Sobre o laboratório',
-      'TWIN TAILS  /  0.4.1',
+      'TWIN TAILS  /  0.5.0',
       cols(
         '<div style="margin:38px 0">' + logo() + '</div><p>' + about + '</p>',
         '<div class="eyebrow">EXPERIMENTOS</div><h2>Junco e Iara</h2><p>Treine com Junco, atravesse o cais com Iara ou enfrente a Caçada. Use Trocar experimento no catálogo.</p><div class="inset note">A pausa permite reiniciar ou voltar ao Hub.</div>' +

@@ -492,3 +492,81 @@ exec(
   ],
   { input: buf }
 );
+
+// Pares de adagas • recolher, cruzar e abrir depois do contato.
+const defense = Buffer.alloc(96 * 96 * 4 * 12);
+const poses = [
+  [16, 3, 134, 62, 159, 23, -51, 119, 7, 17],
+  [15, 3, 116, 30, 177, 28, -62, 126, 6, 17],
+  [14, 2, 88, -12, 214, 32, -68, 156, 5, 18],
+  [14, 2, 62, -37, 251, 37, -70, 207, 4, 19],
+  [14, 3, 45, -56, 287, 18, -33, 223, 3, 20],
+  [14, 3, 40, -59, 298, 16, -28, 227, 2, 21],
+  [13, 2, 44, -61, 302, 17, -26, 228, 1, 21],
+  [13, 1, 49, -63, 305, 19, -28, 230, 0, 22],
+  [14, 3, 35, -55, 311, 17, -30, 222, 2, 22],
+  [15, 4, 54, -31, 272, 14, -59, 194, 4, 21],
+  [15, 4, 85, 8, 218, 17, -55, 156, 6, 19],
+  [16, 3, 118, 46, 182, 20, -52, 128, 7, 18],
+];
+for (let id = 0; id < 12; id++) {
+  cells = [];
+  arms = [];
+  let [h, lean, u, v, r, j, k, l, fall, length] = poses[id];
+  height = h;
+  alt = 0;
+  yaw = hair = cloth = 1;
+  fabric = 15;
+  back = false;
+  A = [r, 15];
+  B = [l, 15];
+  const limb = (a, b) => {
+    const [x, y] = V(0, 0, 8, a);
+    return [x, y, ...V(x, y, 8, b)];
+  };
+  const knee = (x) => {
+    let d = Math.hypot(x, h),
+      t = Math.sqrt(113 - (d * d) / 4) / d;
+    return [round(x / 2 + t * h), round(h / 2 - t * x), x, h, 0];
+  };
+  pose({
+    lean,
+    depth: round(Math.sqrt(135 - lean * lean)),
+    near: knee(-11),
+    rear: knee(11),
+    left: limb(u, v),
+    right: limb(j, k),
+    fall,
+    length,
+  });
+  for (const i of [0, 1, 2, 4, 5, 6, 7, 8])
+    cells[i].forEach((row, y) =>
+      row.forEach((v, x) => {
+        if (v !== '.')
+          defense.writeUInt32BE(
+            parseInt(colors[v] + 'ff', 16),
+            4 * ((y - G + 76) * 1152 + id * 96 + x - X + 44)
+          );
+      })
+    );
+}
+exec(
+  'ffmpeg',
+  [
+    '-y',
+    '-loglevel',
+    'error',
+    '-f',
+    'rawvideo',
+    '-pix_fmt',
+    'rgba',
+    '-s',
+    '1152x96',
+    '-i',
+    '-',
+    '-frames:v',
+    '1',
+    'experiments/cacada/aparo.png',
+  ],
+  { input: defense }
+);

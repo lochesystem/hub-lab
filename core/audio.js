@@ -72,12 +72,14 @@ export const audio = {
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
     if (music.paused) music.play().catch(() => {});
   },
-  play(key, volume = 1, rate = 1) {
-    if (!buffer || !clips[key] || ctx.state !== 'running' || sources.size >= 22) return;
-    const [t, d] = clips[key],
+  play(key, volume = 1, rate = 1, bank) {
+    const data = bank?.buffer ?? buffer,
+      points = bank?.clips ?? clips;
+    if (!data || !points[key] || ctx?.state !== 'running' || sources.size >= 22) return;
+    const [t, d] = points[key],
       src = ctx.createBufferSource(),
       gain = ctx.createGain();
-    src.buffer = buffer;
+    src.buffer = data;
     src.playbackRate.value = rate;
     gain.gain.value = volume;
     src.connect(gain).connect(bus.fx);

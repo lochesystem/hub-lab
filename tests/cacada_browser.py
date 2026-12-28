@@ -41,6 +41,12 @@ with sync_playwright() as pw:
         p.get_by_role('button',name='Reiniciar').click()
         p.wait_for_function('lab.game.state.dash===0 && lab.page==="play"')
         if touch:
+            p.locator("[data-a=guard]").tap()
+        else:
+            p.evaluate("pad.buttons[4].pressed=true")
+        p.wait_for_function("lab.game.state.lock>0")
+        if not touch: p.evaluate("pad.buttons[4].pressed=false")
+        if touch:
             p.locator('[data-a=y]').tap()
         else:
             p.evaluate("pad.buttons[3].pressed=true")

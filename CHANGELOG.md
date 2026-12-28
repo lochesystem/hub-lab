@@ -1,5 +1,9 @@
 # Histórico do Hub Lab
 
+## 0.5.0 · 28 de dezembro de 2026
+
+- Caçada recebeu parry e contra-ataque, inimigos mais rápidos, indicadores de vida e recarga em pixel art e um banco próprio de 15 efeitos.
+
 ## 0.4.1 · 28 de dezembro de 2026
 
 - Iara · Caçada ganhou um novo cão de brasa com trote sincronizado ao piso e mira do arco acompanhando o alvo até a soltura.

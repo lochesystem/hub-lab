@@ -2,7 +2,7 @@
 
 [Jogar a arena](https://lochesystem.github.io/hub-lab/?experiment=cacada) · [Percurso dos sinos](https://lochesystem.github.io/hub-lab/?experiment=iara)
 
-Na primeira onda, observe os espinhos de brasa e o agachamento do cão. Espere o aviso de bote e atravesse o ataque com o dash. Na segunda, saia da linha pontilhada da mariposa e use o arco enquanto ela recupera altitude. Na última onda os dois atacam juntos. A vida da Iara persiste nas três ondas. Cada golpe recebido custa um dos seis segmentos. A barra verde indica a recarga do dash.
+Na primeira onda, observe a cauda de brasa e o agachamento do cão. Espere o aviso de bote e atravesse o ataque com o dash. Na segunda, saia da linha pontilhada da mariposa e use o arco enquanto ela recupera altitude. Na última onda os dois atacam juntos. A vida da Iara persiste nas três ondas. Cada golpe recebido custa um dos seis segmentos. A barra verde indica a recarga do dash.
 
 | Ação | Teclado | Controle padrão ou toque |
 |---|---|---|
@@ -12,12 +12,37 @@ Na primeira onda, observe os espinhos de brasa e o agachamento do cão. Espere o
 | Estocada, volta e giro | J, J, J | X, X, X |
 | Varredura | ↓ + J | ↓ + X |
 | Quebra-mar | ↑ + J | ↑ + X |
+| Parry | Toque Shift | Toque LB |
 | Giro direto | Q | RB |
 | Fio da Tempestade | L | B |
 | Arco | K | Y |
 | Repetir após vitória ou derrota | J | X |
 
 Os golpes começam no chão. Pressione o próximo ataque perto da recuperação. A fila guarda uma intenção por 0,32 s. O arco vira para o voador vivo ou para o cão caso esteja sozinho. A flecha segue em linha reta depois de sair. Abra a pausa para ver a ajuda ou reiniciar.
+
+## Pulso do cais · versão 0.5.0
+
+Toque **LB** no controle ou na tela, ou **Shift** no teclado, quando o losango do atacante brilhar em turquesa. Segurar continua servindo para andar, sem renovar o parry. LB + B ou Shift + L faz o mortal. O parry só parte do solo, fora de um ataque e da invulnerabilidade. Pular cancela a guarda.
+
+O losango dourado avisa que a trajetória foi definida. O brilho turquesa prevê contato nos próximos 19 passos da simulação se Iara mantiver a posição. A janela dura 175 ms e uma tentativa consome 550 ms de recarga. O acerto interrompe o inimigo, restaura o dash e deixa o alvo vulnerável por 620 ms. Acerte nesse intervalo para causar um ponto de dano extra. Há uma pausa de impacto de 58 ms e 310 ms de proteção para sair de um cerco.
+
+Os seis cristais representam a vida. As barras sob eles mostram dash em verde e parry em dourado. No lado direito, laranja identifica o cão e rosa identifica a mariposa. A barra do inimigo aparado fica turquesa até o primeiro golpe ou o fim da abertura.
+
+| Movimento | Antes | Agora |
+|---|---:|---:|
+| Cão em perseguição, onda 1 | 54 px/s | 90 px/s |
+| Cão em perseguição, onda 3 | 64 px/s | 104 px/s |
+| Mariposa na horizontal | 51 px/s | 87 px/s |
+| Preparação do cão | 480 ms | 340 ms |
+| Preparação da mariposa | 660 ms | 440 ms |
+| Bote | 310 ms | 235 ms |
+| Mergulho | 340 ms | 255 ms |
+
+O trote ainda acompanha a distância. O arco avança a 1,35× e as adagas a 1,16×. O dash mantém seu tempo. O arquivo aparo.png contém 12 poses preparadas com o gerador do arco.
+
+### Som
+
+A antiga captura lia o áudio de treino com índices do banco de efeitos. Para evitar esse erro, o jogo e a captura de Pulso usam pulso.pcm e pulso.json. O banco dedicado tem 15 efeitos mono em PCM de 16 bits a 24 kHz. A síntese recupera o sopro de ar nas adagas, a pancada grave e as ressonâncias metálicas de O Sino da Vazante. O parry combina impacto e metal a 651 Hz. A tentativa sem contato tem som curto e não toca o sino de acerto. Para gerar o banco, rode `python3 tools/cacada/pulso.py` com NumPy e SciPy.
 
 ## Estudos dos 284 quadros enviados
 

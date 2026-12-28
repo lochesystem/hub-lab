@@ -50,6 +50,10 @@ export function arena(width = 320) {
     wave: 1,
     time: 0,
     life: 6,
+    guard: 0,
+    lock: 0,
+    riposte: 0,
+    parries: 0,
     immune: 0,
     stun: 0,
     dash: 0,
@@ -66,12 +70,38 @@ export function arena(width = 320) {
   wave(s);
   return s;
 }
-function enemy(e, s, dt) {
+const windup = (e) => (e.fly ? 0.44 : 0.34);
+const flight = (e) => (e.fly ? 0.255 : 0.235);
+const strikePoint = (e, u, sy) => [
+  e.sx + (e.tx - e.sx) * u,
+  sy + (e.ty - sy) * u - (e.fly ? 0 : Math.sin(Math.PI * u) * 14),
+];
+const touches = (x, y, p, alt = 0) => near(x, p.x) < 23 && near(y, p.y - 18 - alt) < 24;
+// Project the locked trajectory at the same step as the simulation.
+export function imminent(e, p) {
+  if (e.state !== 'aim' && e.state !== 'strike') return false;
+  const ready = e.state === 'aim';
+  const age = ready ? e.clock - windup(e) : e.clock;
+  for (let n = 0; n <= 19; n++) {
+    const u = (age + n / 120) / flight(e);
+    if (u >= 0 && u < 1 && touches(...strikePoint(e, u, e.sy - (ready && e.fly ? 9 : 0)), p))
+      return true;
+  }
+  return false;
+}
+function enemy(e, s, dt, emit) {
   e.clock += dt;
   e.flash = Math.max(0, e.flash - dt);
   const p = s.p,
     t = e.clock,
     f = e.fly;
+  if (e.state === 'open') {
+    if (t >= 0.62) {
+      e.delay = 0.16;
+      phase(e, 'hunt');
+    }
+    return;
+  }
   if (e.state === 'hurt') {
     if (t > 0.16) phase(e, 'hunt');
     return;
@@ -82,9 +112,9 @@ function enemy(e, s, dt) {
     const dx = near(e.x, p.x),
       old = Math.round(e.x);
     if (f) {
-      e.y = towards(e.y, 75 + 7 * Math.sin(s.time * 3.4), dt * 95);
-      if (dx < 75 || dx > 110) e.x += e.dir * (dx < 75 ? -1 : 1) * dt * 51;
-    } else if (dx > 39) e.x += e.dir * dt * (s.wave === 3 ? 64 : 54);
+      e.y = towards(e.y, 75 + 7 * Math.sin(s.time * 3.4), dt * 148);
+      if (dx < 75 || dx > 110) e.x += e.dir * (dx < 75 ? -1 : 1) * dt * 87;
+    } else if (dx > 39) e.x += e.dir * dt * (s.wave === 3 ? 104 : 90);
     e.x = clamp(e.x, 22, s.width - 22);
     if (!f) {
       e.moving = dx > 39;
@@ -92,41 +122,44 @@ function enemy(e, s, dt) {
     }
     if (e.delay <= 0 && dx < (f ? 146 : 87) && (!f || e.y < 86)) {
       phase(e, 'aim');
+      emit(f ? 'wing' : 'growl');
       e.sx = e.x;
       e.sy = e.y;
       e.tx = clamp(p.x + e.dir * (f ? 17 : 24), 20, s.width - 20);
       e.ty = f ? clamp(p.y - 16, 51, 130) : 130;
     }
   } else if (e.state === 'aim') {
-    const duration = f ? 0.66 : 0.48;
+    const duration = windup(e);
     if (f) e.y = e.sy - 9 * Math.min(t / 0.29, 1);
     if (t >= duration) {
       phase(e, 'strike');
+      emit('lunge');
       e.sy = e.y;
     }
   } else if (e.state === 'strike') {
-    const u = Math.min(1, t / (f ? 0.34 : 0.31));
-    e.x = e.sx + (e.tx - e.sx) * u;
-    e.y = e.sy + (e.ty - e.sy) * u - (f ? 0 : Math.sin(Math.PI * u) * 14);
+    const u = Math.min(1, t / flight(e));
+    [e.x, e.y] = strikePoint(e, u, e.sy);
     if (u === 1) phase(e, 'rest');
-  } else if (t > (f ? 0.53 : 0.44)) {
-    e.delay = f ? 0.86 : 0.24;
+  } else if (t > (f ? 0.36 : 0.3)) {
+    e.delay = f ? 0.49 : 0.24;
     phase(e, 'hunt');
   }
 }
 export function frameFoe(e) {
   const pose = (start, count, duration) =>
     start + Math.min(count - 1, Math.floor((e.clock * count) / duration));
+  if (e.state === 'open')
+    return e.fly ? 60 + (Math.floor(e.clock * 10) % 4) : 68 + Math.min(3, Math.floor(e.clock * 9));
   if (!e.fly) {
-    if (e.state === 'aim') return pose(32, 12, 0.48);
-    if (e.state === 'strike') return pose(44, 16, 0.31);
-    if (e.state === 'rest') return pose(60, 8, 0.44);
+    if (e.state === 'aim') return pose(32, 12, 0.34);
+    if (e.state === 'strike') return pose(44, 16, 0.235);
+    if (e.state === 'rest') return pose(60, 8, 0.3);
     if (e.state === 'hurt') return pose(68, 4, 0.16);
     return e.moving ? e.stride : 72 + (Math.floor(e.clock * 10) % 8);
   }
   if (e.state === 'hurt') return pose(60, 4, 4 / 24);
-  if (e.state === 'aim') return pose(44, 8, 0.66);
-  if (e.state === 'strike') return pose(52, 8, 0.34);
+  if (e.state === 'aim') return pose(44, 8, 0.44);
+  if (e.state === 'strike') return pose(52, 8, 0.255);
   return 32 + (Math.floor(e.clock * 26) % 12);
 }
 // The last drawn nock is the origin of the shot. Quantize only the atlas row.
@@ -158,7 +191,7 @@ function start(s, key) {
 function hurt(s, e, id, damage, dir, emit) {
   if (e.serial === id || !e.hp) return;
   e.serial = id;
-  e.hp = Math.max(0, e.hp - damage);
+  e.hp = Math.max(0, e.hp - damage - (e.state === 'open' ? 1 : 0));
   e.flash = 0.1;
   e.delay = 0.36;
   e.x = clamp(e.x + dir * 7, 21, s.width - 21);
@@ -173,7 +206,7 @@ function swing(s, dt, times, emit) {
   const m = s.move,
     p = s.p,
     [base, n] = actions[m.key];
-  m.age += dt;
+  m.age += dt * (m.key === 'arco' ? 1.35 : m.key === 'raio' ? 1 : 1.16);
   while (m.age + 1e-10 >= times[base + m.f][0] / 60) {
     m.age -= times[base + m.f][0] / 60;
     if (++m.f === n) {
@@ -203,11 +236,12 @@ function swing(s, dt, times, emit) {
       const vx = m.dir * Math.cos(angle),
         vy = Math.sin(angle);
       s.shots.push({ x: x + offset * vx, y: y + offset * vy, dx: 420 * vx, dy: 420 * vy, id: m.id });
-      emit('swing');
+      emit('arrow');
     }
     if (k === 'raio' && f === 9) emit('dash');
-    if (k !== 'arco' && k !== 'raio' && f === 6) emit('swing');
-    if (k === 'queda' && f === 22) emit('heavy');
+    if (k !== 'arco' && k !== 'raio' && f === 4) emit('swing');
+    if ((k === 'giro' && f === 13) || (k === 'queda' && f === 17)) emit('swing');
+    if (k === 'queda' && f === 22) emit('land');
   }
   for (const e of s.foes) {
     const dx = (e.x - p.x) * m.dir - root,
@@ -244,11 +278,32 @@ export function tick(s, dt, i, times, emit = () => {}) {
     return;
   }
   const p = s.p;
-  for (const k of ['stun', 'immune', 'dash', 'wait']) s[k] = Math.max(0, s[k] - dt);
+  for (const k of ['stun', 'immune', 'dash', 'wait', 'guard', 'lock', 'riposte'])
+    s[k] = Math.max(0, s[k] - dt);
   if (!s.wait && !s.move) s.chain = 0;
   for (const a of s.fx) a.t += dt;
-  s.fx = s.fx.filter((a) => a.t < (a.burst ? 0.42 : 0.19));
+  s.fx = s.fx.filter((a) => a.t < (a.parry ? 0.32 : a.burst ? 0.42 : 0.19));
   const roll = i.down('guard') && i.press('dash');
+  const grounded = ['ground', 'land'].includes(p.phase);
+  if (
+    i.press('guard') &&
+    !roll &&
+    !s.immune &&
+    !i.press('jump') &&
+    !s.lock &&
+    !s.stun &&
+    !s.move &&
+    grounded
+  ) {
+    const threat = s.foes.find((e) => e.hp && imminent(e, p));
+    if (threat) p.dir = Math.sign(threat.x - p.x) || -threat.dir;
+    s.guard = 0.175;
+    s.lock = 0.55;
+    s.buffer = null;
+    s.chain = 0;
+    emit('guard');
+  }
+  if (roll || i.press('jump')) s.guard = 0;
   const request = i.press('x')
     ? i.down('down')
       ? 'baixa'
@@ -264,7 +319,7 @@ export function tick(s, dt, i, times, emit = () => {}) {
           : null;
   if (request) s.buffer = { key: request, until: s.time + 0.32 };
   if (s.buffer?.until < s.time) s.buffer = null;
-  if (!s.move && !s.stun && s.buffer && ['ground', 'land'].includes(p.phase)) {
+  if (!s.guard && !s.move && !s.stun && s.buffer && ['ground', 'land'].includes(p.phase)) {
     if (Math.abs(i.axis) > 0.2) p.dir = Math.sign(i.axis);
     if (s.buffer.key === 'arco') {
       const target = s.foes.find((e) => e.hp && e.fly) || s.foes.find((e) => e.hp);
@@ -283,7 +338,7 @@ export function tick(s, dt, i, times, emit = () => {}) {
       flat
     );
   p.x = clamp(p.x, 20, s.width - 20);
-  for (const e of s.foes) if (e.hp) enemy(e, s, dt);
+  for (const e of s.foes) if (e.hp) enemy(e, s, dt, emit);
   s.shots = s.shots.filter((a) => {
     a.x += a.dx * dt;
     a.y += a.dy * dt;
@@ -296,7 +351,22 @@ export function tick(s, dt, i, times, emit = () => {}) {
     (m?.key === 'raio' && m.f >= 9 && m.f <= 18) || (p.action === 'Mortal' && p.phase === 'air');
   for (const e of s.foes) {
     if (!e.hp || e.state !== 'strike' || evade || s.immune) continue;
-    if (near(e.x, p.x) < 23 && near(e.y, p.y - 18 - (m?.alt || 0)) < 24) {
+    if (touches(e.x, e.y, p, m?.alt)) {
+      if (s.guard > 0) {
+        p.dir = Math.sign(e.x - p.x) || -e.dir;
+        s.guard = 0;
+        s.riposte = 0.32;
+        s.parries++;
+        s.immune = 0.31;
+        s.dash = 0;
+        e.x = clamp(e.x + p.dir * 8, 20, s.width - 20);
+        if (!e.fly) e.y = 130;
+        phase(e, 'open');
+        s.pause = 0.058;
+        s.fx.push({ x: p.x + p.dir * 15, y: p.y - 26, t: 0, parry: true });
+        emit('parry');
+        continue;
+      }
       s.life--;
       s.immune = 1.05;
       s.stun = 0.15;
@@ -311,7 +381,7 @@ export function tick(s, dt, i, times, emit = () => {}) {
   }
   if (!s.result && s.foes.every((e) => !e.hp)) {
     s.clear = (s.clear || 0) + dt;
-    if (s.clear > 0.85) {
+    if (s.clear > 0.52) {
       if (s.wave === 3) s.result = 'Cais protegido';
       else {
         s.wave++;
