@@ -12,7 +12,7 @@ export const sign=(n)=>n<0?-1:1;
 export const defaults={
  run:185,gravity:1050,jump:340,dash:480,dashTime:140,cooldown:350,
  attack:1,anim:1,stop:1,shake:1,speed:1,god:false,infinite:false,
- boxes:false,hurt:false,colliders:false,stats:false,history:false,freeze:false
+ tips:true,boxes:false,hurt:false,colliders:false,stats:false,history:false,freeze:false
 };
 export const body=(p)=>({x:p.x-6,y:p.y-p.h,w:12,h:p.h});
 export const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;

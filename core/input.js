@@ -68,7 +68,7 @@ export class Input {
     if(b<-.52)held.add('up');if(b>.52)held.add('down');
     if(fresh!=null||Math.abs(ax)>.3||Math.abs(b)>.5)this.use('pad');
    }
-  }else{this.raw.clear();if(this.device==='pad')this.use('keyboard')}
+  }else{this.raw.clear();this.ignore=false;if(this.device==='pad')this.use('keyboard')}
   for(const val of this.touch.values()){
    if(typeof val==='string')held.add(val);
    else {ax=val.x;if(val.y>.5)held.add('down');if(val.y<-.5)held.add('up')}
@@ -86,7 +86,7 @@ export class Input {
   else this.strikes.shift();
   if(this.strikes.length)this.pressed.add(this.strikes[0])
  }
- clear(){this.edge.clear();this.keys.clear();this.touch.clear();this.held.clear();this.axis=0;this.consume();this.repeat={};this.ignore=true}
+ clear(){this.edge.clear();this.keys.clear();this.touch.clear();this.held.clear();this.axis=0;this.consume();this.repeat={};this.ignore=this.raw.size>0}
  binding(k){return mapping()[k]}
  pulse(ms=40,strong=.4){
   if(!config.buzz||this.device!=='pad')return;

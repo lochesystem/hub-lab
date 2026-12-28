@@ -48,7 +48,7 @@ export class World{
  start(keys,part=0,queued=''){
   const p=this.p,prev=p.attack||this.link,idx=pick(keys,null,prev?.powered??(p.power>0));
   if(idx<0)return false;
-  if(!part&&p.lock)this.face();
+  if(!part){this.comboHits=0;if(p.lock)this.face()}
   const dir=prev?.dir??p.dir;this.link=null;
   const C=combos[idx],k=C.cut[part];
   p.attack={keys,part,queued,idx,dir,e:0,frame:k,hit:new Set(),powered:prev?.powered??(p.power>0),
@@ -71,7 +71,7 @@ export class World{
   const c=combos[a.idx];this.last=a.keys;this.lastTime=.78;
   if(a.part===2){
    this.stat(a.keys);this.emit('finish',c);
-   if(this.practice!=null&&combos[this.practice].keys===a.keys){this.stat('trained');this.emit('trained')}
+   if(this.practice!=null&&combos[this.practice].keys===a.keys){if(this.comboHits>=3){this.stat('trained');this.emit('trained')}else this.emit('miss')}
   }
   this.link=a.part<2?{keys:a.keys,dir:a.dir,powered:a.powered,t:.18,high:a.high||0}:null;
   p.attack=null;this.boxes=[];p.anim=0;
@@ -82,6 +82,7 @@ export class World{
   if(d.i===4&&heavy)d.guard=1.3;
   d.hp-=damage;d.flash=.075;d.recoil=dir*(heavy?5:3);d.hurt=.19;d.total+=damage;
   if(lift)d.vy=-lift;
+  if(this.p.attack)this.comboHits++;
   this.damage+=damage;this.streak=this.chain>0?this.streak+1:1;this.chain=1.15;this.max=Math.max(this.max,this.streak);this.hits++;
   const stop=heavy?.045:.025;this.freeze=Math.max(this.freeze,stop*this.opt.stop);
   this.emit('hit',{x:d.x,y:d.y-16,heavy,dir,damage});

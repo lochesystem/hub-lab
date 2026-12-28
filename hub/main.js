@@ -79,8 +79,13 @@ function build(){
   return sheet('Em pausa','EXP-001  /  JUNCO',cols(list([
    button('Continuar',resume,'play'),button('Lista de combos',go('combos',comboId),'book'),
    button('Configurações',go('settings'),'gear'),button('Ferramentas de laboratório',go('lab'),'lab'),
-   button('Reiniciar treinamento',restart,'restart'),button('Retornar ao Hub',quit,'home')
-  ]),'<div class="eyebrow">SESSÃO DE TREINO</div><h2>Junco</h2><div class="inset stack">'+[['Acertos',w.hits],['Melhor sequência',w.max+'×'],['Dano causado',w.damage],['Defesas perfeitas',w.stats.parry||0]].map(([s,v])=>'<div class="controlLine">'+s+'<b>'+v+'</b></div>').join('')+'</div><p>Combine ataques leves e fortes. Abra a lista de combos para praticar uma sequência.</p>'));
+   button('Escolher trecho',go('routes'),'play'),button('Reiniciar treinamento',restart,'restart'),button('Retornar ao Hub',quit,'home')
+  ],'pauseList'),'<div class="eyebrow">SESSÃO DE TREINO</div><h2>Junco</h2><div class="inset stack">'+[['Acertos',w.hits],['Melhor sequência',w.max+'×'],['Dano causado',w.damage],['Defesas perfeitas',w.stats.parry||0]].map(([s,v])=>'<div class="controlLine">'+s+'<b>'+v+'</b></div>').join('')+'</div><p>Combine ataques leves e fortes. Abra a lista de combos para praticar uma sequência.</p>'));
+ }
+ if(page==='routes'){
+  return sheet('Escolher trecho','ACESSO DIRETO',cols(
+   list(mod.routes.map(([name,x],i)=>button(name,()=>{game.travel(i);resume()},'',String(i+1).padStart(2,'0'))),'compact'),
+   '<div id="routeInfo"></div>',true))
  }
  if(page==='combos'){
   return sheet('Lista de combos','ESCOLHA PARA TREINAR',cols(
@@ -89,6 +94,11 @@ function build(){
  }
  if(page==='lab'||page==='physics')return lab();
  return ''
+}
+function routeInfo(){
+ const [name,x,description]=mod.routes[selected];
+ $('routeInfo').innerHTML='<div class="stack"><div class="cover route"><canvas id="routePreview" width="320" height="180"></canvas></div><h3>'+name+'</h3><p>'+description+'</p></div>';
+ mod.routePreview($('routePreview'),assets,selected);
 }
 function details(){
  if(!$('details'))return;
@@ -166,9 +176,9 @@ function lab(){
    cycle('speed','Velocidade',o,[.25,.5,.75,1,1.5],['25%','50%','75%','100%','150%']),
    toggle('boxes','Ataques',o),toggle('hurt','Áreas vulneráveis',o),toggle('colliders','Colisores',o),toggle('stats','FPS, estado e quadro',o),toggle('history','Histórico de comandos',o),
    toggle('god','Invulnerabilidade',o)],'compact'),
-  list([toggle('infinite','Esquiva infinita',o),button('Reiniciar bonecos',()=>{game.resetTargets();toast('Bonecos restaurados')},'restart'),
+  list([toggle('infinite','Esquiva infinita',o),toggle('tips','Dicas no cenário',o),button('Reiniciar bonecos',()=>{game.resetTargets();toast('Bonecos restaurados')},'restart'),
   toggle('freeze','Congelar tempo',o),button('Avançar quadro',()=>{o.freeze=true;resume();stepFrame()},'play'),...bottom],'compact')+
-  '<div class="subtle">Tempo congelado • use ponto (.) ou X para avançar. A ou Espaço retoma o jogo.</div>'
+  '<div class="subtle">Congelado • X ou ponto avança. A ou Espaço retoma.</div>'
  ))
 }
 function select(n,sound=true){
@@ -176,7 +186,7 @@ function select(n,sound=true){
  selected=(n+rows.length)%rows.length;
  panel.querySelectorAll('.row').forEach((el,i)=>{el.classList.toggle('active',i===selected);el.tabIndex=i===selected?0:-1});
  if(sound)audio.play('ui',.38,1.14);
- if(page==='combos')details()
+ if(page==='combos')details();if(page==='routes')routeInfo()
 }
 function show(next,n=0){
  page=next;input.consume();input.capture=null;
@@ -186,7 +196,7 @@ function show(next,n=0){
  if($('back'))$('back').onclick=back;
  if($('full'))$('full').onclick=()=>fullscreen(true);
  panel.querySelectorAll('.row').forEach((el,i)=>{
-  el.onpointerenter=e=>{if(e.pointerType==='mouse'&&selected!==i)select(i)};
+  el.onpointermove=e=>{if(e.pointerType==='mouse'&&selected!==i)select(i)};
   el.onclick=e=>{
    unlock();select(i,false);audio.play('ok',.47);
    if(rows[i]?.adjust){
@@ -208,6 +218,7 @@ function back(){
   case 'lab':show('pause',3);break;
   case 'physics':show('lab');break;
   case 'combos':show('pause',1);break;
+  case 'routes':show('pause',4);break;
   case 'loading':loading++;show('home');break;
   case 'intro':skip();break;
   default:show('home',page==='about'?3:0);

@@ -143,5 +143,6 @@ with sync_playwright() as pw:
         if not p.is_closed():
             shot('ultimo')
         print('Erros',errors)
+        if not p.is_closed(): print(p.evaluate("[lab?.page,lab?.selected,lab?.input.device,lab?.game?.world.stats,lab?.game?.opt.run]"))
         browser.close()
         server.shutdown()

@@ -4,6 +4,15 @@ export const districts=[
  [1080,'Poço dos bambus'],[1450,'Pátio de treino'],[2180,'Campo livre']
 ];
 export const checkpoints=[52,346,635,1084,1468,2200];
+export const routes=[
+ ['Pátio de entrada',52,'Experimente acelerar, frear e saltar a primeira caixa. Segure o salto para ganhar altura.'],
+ ['Caminho do vento',346,'Corra e use a esquiva para atravessar o caminho. Combine um salto e uma esquiva no ar.'],
+ ['Pedras suspensas',635,'As plataformas verdes se movem. Use o salto duplo sobre os vãos e desça das passarelas com baixo + salto.'],
+ ['Poço dos bambus',1084,'Salte sobre a caixa, encoste na parede e salte de novo. Vire no ar e use o salto duplo para alcançar o topo.'],
+ ['Pátio de treino',1468,'Ensaie os golpes em alvos de madeira. Lance a adaga no alvo móvel e salte até o suspenso.'],
+ ['Defesa e parry',1926,'Quebre o escudo com um golpe forte. Quando a faixa da sentinela encher, apare o golpe e responda com Y Y Y.'],
+ ['Campo livre',2326,'Combine movimentos e golpes sem interrupções. A lista de combos permite treinar cada sequência.']
+];
 export const stationX=[1550,1668,1766,1855,1965,2095,2352];
 export const labels=['Madeira','Elevado','Móvel','Aéreo','Guarda','Sentinela','Livre'];
 export function makeMap(){

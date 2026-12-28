@@ -1,10 +1,10 @@
-import {dummies} from './map.js';
+import {dummies,routes} from './map.js';
 import {World} from './physics.js';
 import {View,loadArt,sprite,dagger} from './view.js';
 import {combos,defaults,clamp} from './combat.js';
 import {floor} from './map.js';
 import {read,write} from '../../core/storage.js';
-export {combos,defaults};
+export {combos,defaults,routes};
 export const load=loadArt;
 const $=id=>document.getElementById(id);
 const keys=s=>s.split('').map(k=>'<span class="key '+k+'">'+k+'</span>').join('');
@@ -38,7 +38,7 @@ export function create(ctx,art){
   if(!world)return;
   const p=world.p;
   switch(name){
-   case 'reset':view.snap(p);audio.stop();break;
+   case 'reset':view.snap(p);audio.stop();flash=0;break;
    case 'jump':audio.play('jump',.8,b?1.5:1.13);view.burst(p.x,p.y,10,57,['#ffe1a4','#d0ae7d'], -p.dir);break;
    case 'land':audio.play('land',Math.min(1,b/400));view.burst(p.x,p.y,9,60,['#ffdea6','#a5a28a'],-p.dir);break;
    case 'foot':audio.play('foot',.46,1+Math.random()*.16);view.burst(p.x,p.y,2,26,['#efc58e'],-p.dir);break;
@@ -59,17 +59,34 @@ export function create(ctx,art){
     view.numbers.push({str:b.damage,x:b.x,y:b.y-24,t:.51,color:b.heavy?'#ffdd65':'#ffefda'});break;
    case 'shatter':view.burst(b.x,b.y-12,40,135,['#875437','#efae71','#ab5e46']);break;
    case 'trained':label('SEQUÊNCIA COMPLETA',1);audio.play('ok');break;
+   case 'miss':label('AJUSTE A DISTÂNCIA',.82);break;
    case 'finish':if(world.practice==null)label(b.name.toUpperCase(),.5);break;
   }
  }
  world=new World(art.poses,opt,event);view.snap(world.p);
- $('hud').innerHTML='<div id="vitals" class="hud"><canvas width="22" height="22"></canvas><div><div id="life"></div><div id="dash"><div></div></div></div></div><div class="hud" id="area"></div><div class="hud" id="chain"></div><div class="hud" id="stats"></div><div id="hist" class="hud"></div><div id="flash" class="hud"></div><div id="practice" class="hud"></div><button id="pause" class="hud" aria-label="Pausar">Ⅱ</button>';
+ $('hud').innerHTML='<div id="vitals" class="hud"><canvas width="22" height="22"></canvas><div><div id="life"></div><div id="dash"><div></div></div></div></div><div class="hud" id="area"></div><div class="hud" id="chain"></div><div class="hud" id="stats"></div><div id="hist" class="hud"></div><div id="flash" class="hud"></div><div id="practice" class="hud"></div><div id="tip" class="hud"></div><button id="pause" class="hud" aria-label="Pausar">Ⅱ</button>';
  const portrait=$('vitals').querySelector('canvas');portrait.style.width='42px';portrait.style.height='42px';
  sprite(portrait.getContext('2d'),art,0,10,36);
  $('pause').onclick=()=>ctx.pause();
+ function hint(p){
+  if(world.practice!=null||opt.stats||opt.freeze||flash>0||!opt.tips)return '';
+  const type=input.device==='pad'?'pad':input.device==='touch'||navigator.maxTouchPoints?'touch':'key';
+  const pad=type!=='key';
+  if(p.x<202)return pad?'A  Saltar   •   B  Esquiva   •   X / Y  Atacar':'A D  Mover   •   Espaço  Saltar   •   Tab  Combos';
+  if(p.x>345&&p.x<515)return pad?'A   →   A   →   B     Salto duplo e esquiva':'Espaço   →   Espaço   →   L     Salto duplo e esquiva';
+  if(p.x>608&&p.x<708)return pad?'↓ + A    Descer da plataforma':'↓ + Espaço    Descer da plataforma';
+  if(p.x>1036&&p.x<1300&&p.y>318)return pad?'Na parede, segure a direção e pressione A':'Na parede, segure a direção e pressione Espaço';
+  if(p.x>1460&&p.x<1570&&!world.hits)return pad?'RB  Mirar   •   X X X  Tesoura':'Q  Mirar   •   J J J  Tesoura';
+  if(Math.abs(p.x-1965)<50&&world.targets[4].guard<=0)return pad?'Y    Quebrar guarda':'K    Quebrar guarda';
+  if(Math.abs(p.x-2095)<70)return pad?'LB    Aparar quando a faixa encher':'Shift    Aparar quando a faixa encher';
+  if(p.x>2420)return type==='touch'?'Pausa   •   Escolher trecho':pad?'Start   •   Escolher trecho':'Esc   •   Escolher trecho';
+  return ''
+ }
  function hud({zone,name,target}){
   const p=world.p;
   $('flash').hidden=flash<=0;
+  const tip=hint(p);
+  if($('tip').textContent!==tip)$('tip').textContent=tip;
   const k=[p.hp,zone,p.lock,target,world.practice,world.streak].join(':');
   if(k!==hudKey){
    hudKey=k;
@@ -101,9 +118,22 @@ export function create(ctx,art){
    return ok;
   },
   render(hz){fps=hz;hud(view.paint(world))},
+  travel(i){
+   world.practice=null;world.reset(routes[i][1]);
+   if(i===5)world.targets=dummies();
+  },
   resetTargets(){world.targets=dummies();world.hits=world.damage=world.max=world.streak=0},
-  reset(){if(world.practice!=null)world.train(world.practice);else world.reset()},
+  reset(){world.practice=null;world.stats={};world.reset()},
   save(){toast(write('junco',{...opt,freeze:false})?'Ajustes salvos':'Armazenamento indisponível')},
   destroy(){dead=true;audio.stop();$('hud').replaceChildren();view=null;world=null}
  };
+}
+
+export function routePreview(canvas,art,i){
+ const w=new World(art.poses,{...defaults});
+ w.reset(routes[i][1]);
+ const view=new View(canvas,art);
+ view.snap(w.p);
+ view.cx=clamp(w.p.x-64,0,2560-canvas.width);
+ view.paint(w);
 }
