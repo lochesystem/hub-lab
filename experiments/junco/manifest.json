@@ -1,0 +1,6 @@
+{
+  "id":"junco","code":"EXP-001","name":"Junco","subtitle":"Duas Lâminas",
+  "version":"0.1.0","genre":"Ação e plataforma","status":"Jogável",
+  "tech":"Canvas 2D · JavaScript","inputs":["Controle","Teclado","Toque"],
+  "description":"Cruze os bambuzais, salte entre paredes e domine seis sequências de adagas no pátio de treino."
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071423">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Hub Lab • Twin Tails</title>
+<link rel="icon" href="./assets/branding/icon.svg">
+<link rel="stylesheet" href="./hub/lab.css">
+</head>
+<body>
+<div id="stage">
+ <div id="room"><div id="lab"><canvas id="crt" width="128" height="92"></canvas><i id="led"></i><i class="steam"></i><i class="shine"></i></div></div>
+ <canvas id="game" hidden width="320" height="180" aria-label="Arena de treino do Junco"></canvas>
+ <div id="overlay"></div>
+ <div id="safe"><div id="hud"></div><div id="panel"></div></div>
+ <div id="touch"></div>
+ <div id="intro" hidden><video preload="none" src="./assets/branding/twin-tails.mp4" playsinline muted disablepictureinpicture></video><button type="button">Pular ›</button></div>
+ <div id="notice" role="status"></div>
+</div>
+<script type="module" src="./hub/main.js"></script>
+</body></html>
