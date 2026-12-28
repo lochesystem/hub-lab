@@ -11,6 +11,20 @@ const actions = {
   raio: [152, 32],
 };
 const chain = ['ponta', 'volta', 'giro'];
+// Exposure per sprite in 120 Hz steps. Preserve the contact and compress the return.
+const beats = {
+  ponta: [2, 2, 2, 2, 2, 2, 2, 2, 3, 1, 1, 1, 1, 1, 1, 1],
+  volta: [2, 2, 2, 2, 2, 2, 2, 1, 3, 1, 1, 1, 1, 1, 1, 1],
+  giro: [2, 2, 2, 2, 2, 2, 1, 1, 2, 3, 1, 1, 1, 1, 1, 2, 3, 2, 1, 1, 2, 2, 2, 1],
+};
+function queueCut(s, i) {
+  const m = s.move;
+  if (!m || !['ponta', 'volta'].includes(m.key) || !i.press('x') || i.down('down') || i.down('up'))
+    return false;
+  if (m.queued < 3 - s.chain) m.queued++;
+  s.buffer = null;
+  return true;
+}
 const towards = (x, dest, speed) => x + clamp(dest - x, -speed, speed);
 const near = (a, b) => Math.abs(a - b);
 const phase = (e, state) => {
@@ -176,7 +190,7 @@ export function sight(p, target, root) {
   }
   return { x, y, angle, dir, row: 18 + Math.round((angle * 36) / Math.PI) };
 }
-function start(s, key) {
+function start(s, key, queued = 0) {
   const p = s.p;
   if (key === 'x') {
     key = chain[s.chain];
@@ -184,7 +198,7 @@ function start(s, key) {
   } else s.chain = 0;
   s.wait = 0;
   if (key === 'raio') s.dash = 1.65;
-  s.move = { key, f: 0, age: 0, id: ++s.serial, cell: actions[key][0], travel: 0, dir: p.dir };
+  s.move = { key, queued, f: 0, age: 0, id: ++s.serial, cell: actions[key][0], travel: 0, dir: p.dir };
   p.vx = 0;
   p.request = null;
 }
@@ -198,7 +212,7 @@ function hurt(s, e, id, damage, dir, emit) {
   phase(e, 'hurt');
   if (!e.fly) e.y = 130;
   s.fx.push({ x: e.x, y: e.y, t: 0, burst: !e.hp, fly: e.fly });
-  s.pause = e.hp ? 0.035 : 0.06;
+  s.pause = e.hp ? (['ponta', 'volta'].includes(s.move?.key) ? 0.025 : 0.035) : 0.06;
   if (!e.hp) s.kills++;
   emit(e.hp ? 'hit' : 'break');
 }
@@ -206,12 +220,17 @@ function swing(s, dt, times, emit) {
   const m = s.move,
     p = s.p,
     [base, n] = actions[m.key];
-  m.age += dt * (m.key === 'arco' ? 1.35 : m.key === 'raio' ? 1 : 1.16);
-  while (m.age + 1e-10 >= times[base + m.f][0] / 60) {
-    m.age -= times[base + m.f][0] / 60;
+  const timing = beats[m.key];
+  const exposure = () => (timing ? timing[m.f] / 120 : times[base + m.f][0] / 60);
+  m.age += dt * (timing || m.key === 'raio' ? 1 : m.key === 'arco' ? 1.35 : 1.16);
+  while (m.age + 1e-10 >= exposure()) {
+    m.age -= exposure();
     if (++m.f === n) {
-      s.move = null;
-      s.wait = 0.48;
+      if (m.queued) start(s, 'x', m.queued - 1);
+      else {
+        s.move = null;
+        s.wait = timing ? 0.18 : 0.48;
+      }
       return;
     }
     m.cell = base + m.f;
@@ -239,7 +258,7 @@ function swing(s, dt, times, emit) {
       emit('arrow');
     }
     if (k === 'raio' && f === 9) emit('dash');
-    if (k !== 'arco' && k !== 'raio' && f === 4) emit('swing');
+    if (k !== 'arco' && k !== 'raio' && f === (timing ? 1 : 4)) emit('swing');
     if ((k === 'giro' && f === 13) || (k === 'queda' && f === 17)) emit('swing');
     if (k === 'queda' && f === 22) emit('land');
   }
@@ -273,7 +292,8 @@ const idle = { press: () => false, down: () => false, axis: 0 };
 export function tick(s, dt, i, times, emit = () => {}) {
   s.time += dt;
   if (s.result) return;
-  if (s.pause > 0) {
+  const queued = queueCut(s, i);
+  if (s.pause > 1e-9) {
     s.pause -= dt;
     return;
   }
@@ -317,7 +337,10 @@ export function tick(s, dt, i, times, emit = () => {}) {
         : i.press('dash') && !roll && !s.dash
           ? 'raio'
           : null;
-  if (request) s.buffer = { key: request, until: s.time + 0.32 };
+  if (request && !queued) {
+    if (s.move) s.move.queued = 0;
+    s.buffer = { key: request, until: s.time + 0.32 };
+  }
   if (s.buffer?.until < s.time) s.buffer = null;
   if (!s.guard && !s.move && !s.stun && s.buffer && ['ground', 'land'].includes(p.phase)) {
     if (Math.abs(i.axis) > 0.2) p.dir = Math.sign(i.axis);

@@ -1,6 +1,6 @@
 {
   "id":"cacada","code":"EXP-003","name":"Iara · Caçada","subtitle":"Tempestade no cais",
-  "version":"0.2.0","genre":"Combate","status":"Jogável","tech":"Canvas 2D",
+  "version":"0.2.1","genre":"Combate","status":"Jogável","tech":"Canvas 2D",
   "inputs":["Controle","Teclado","Toque"],
   "description":"Resista a três ondas. Leia o bote do cão de brasa e o mergulho da mariposa. Use o parry e combine adagas, arco e o dash elétrico."
 }

@@ -3,7 +3,7 @@
   "description": "Laboratório de jogos da Twin Tails",
   "private": true,
   "type": "module",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "scripts": {
     "start": "python3 -m http.server 8080",
     "test": "node --test tests/*.test.js",

@@ -1,5 +1,9 @@
 # Histórico do Hub Lab
 
+## 0.5.1 · 28 de dezembro de 2026
+
+- O combo de adagas da Iara segue o ritmo da Tesoura do Junco e aceita dois toques antecipados, inclusive durante o impacto.
+
 ## 0.5.0 · 28 de dezembro de 2026
 
 - Caçada recebeu parry e contra-ataque, inimigos mais rápidos, indicadores de vida e recarga em pixel art e um banco próprio de 15 efeitos.

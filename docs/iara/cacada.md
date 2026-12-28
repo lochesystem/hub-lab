@@ -18,7 +18,15 @@ Na primeira onda, observe a cauda de brasa e o agachamento do cão. Espere o avi
 | Arco | K | Y |
 | Repetir após vitória ou derrota | J | X |
 
-Os golpes começam no chão. Pressione o próximo ataque perto da recuperação. A fila guarda uma intenção por 0,32 s. O arco vira para o voador vivo ou para o cão caso esteja sozinho. A flecha segue em linha reta depois de sair. Abra a pausa para ver a ajuda ou reiniciar.
+Os golpes começam no chão. As adagas aceitam dois toques antecipados. Para as outras ações, a fila guarda uma intenção por 0,32 s. O arco vira para o voador vivo ou para o cão caso esteja sozinho. A flecha segue em linha reta depois de sair. Abra a pausa para ver a ajuda ou reiniciar.
+
+## Ritmo das adagas · versão 0.5.1
+
+Para encadear estocada, retorno e giro, toque três vezes em X no controle ou em J no teclado. Pode antecipar os dois próximos toques, inclusive na pausa do impacto. Um único toque continua gerando um único ataque. Depois de terminar um corte, há 180 ms para continuar a sequência. O giro avulso usa o mesmo tempo do finalizador.
+
+A versão 0.5.0 exibia cada pose por tempo demais. A sequência ocupava 2,10 s antes das pausas de contato. A Tesoura do Junco distribui 216, 206 e 330 ms entre as três etapas. Na Iara, as exposições individuais somam 26, 25 e 40 passos a 120 Hz. Os primeiros dois contatos de adaga usam uma pausa de 25 ms. O arco, o dash e os movimentos direcionais mantêm seus tempos.
+
+No teste a 60 fps sem contato, os comandos chegaram nos quadros 15, 25 e 34. Junco e Iara voltaram à guarda no quadro 60. A segunda etapa da Iara começou um quadro antes da do Junco. O teste de partida completa também cobre o encadeamento após o parry, com impactos e recuo reais.
 
 ## Pulso do cais · versão 0.5.0
 
@@ -38,7 +46,7 @@ Os seis cristais representam a vida. As barras sob eles mostram dash em verde e 
 | Bote | 310 ms | 235 ms |
 | Mergulho | 340 ms | 255 ms |
 
-O trote ainda acompanha a distância. O arco avança a 1,35× e as adagas a 1,16×. O dash mantém seu tempo. O arquivo aparo.png contém 12 poses preparadas com o gerador do arco.
+O trote ainda acompanha a distância. Na 0.5.0 o arco passou a 1,35× e as adagas a 1,16×. O dash mantém seu tempo. O arquivo aparo.png contém 12 poses preparadas com o gerador do arco.
 
 ### Som
 

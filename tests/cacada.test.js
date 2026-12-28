@@ -26,7 +26,7 @@ test('Caçada • avanço real único, recarga, bordas e espelhamento', () => {
 test('Caçada • janela ativa e no máximo um contato por alvo em um giro', () => {
   let s = arena();
   s.foes = [foe(false, s.p.x - 24, 10), foe(false, s.p.x + 24, 10)];
-  play(s, 24, 'aim');
+  play(s, 11, 'aim');
   assert.deepEqual(
     s.foes.map((e) => e.hp),
     [7, 7]
@@ -40,11 +40,11 @@ test('Caçada • janela ativa e no máximo um contato por alvo em um giro', () 
 test('Caçada • X X X, comandos direcionais e salto sem plataformas', () => {
   let s = arena();
   s.foes = [foe(true, 280, 20)];
-  play(s, 72, 'x');
-  play(s, 22, 'x');
+  play(s, 16, 'x');
+  play(s, 14, 'x');
   assert.equal(s.move.key, 'volta');
-  play(s, 46);
-  play(s, 35, 'x');
+  play(s, 10);
+  play(s, 15, 'x');
   assert.equal(s.move.key, 'giro');
   play(s, 150);
   play(s, 1, 'x', 'down');
@@ -90,16 +90,16 @@ test('Caçada • partida integral usando apenas comandos', () => {
     actions = {
       106: 'guard',
       120: 'x',
-      155: 'x',
-      185: 'x',
-      325: 'guard',
-      340: 'x',
-      453: 'dash',
-      550: 'y',
-      630: 'aim',
-      705: 'y',
+      130: 'x',
+      139: 'x',
+      267: 'guard',
+      282: 'x',
+      395: 'dash',
+      492: 'y',
+      572: 'aim',
+      647: 'y',
     };
-  for (let i = 0; i < 950; i++) play(s, 2, actions[i], i === 340 ? 'up' : '');
+  for (let i = 0; i < 950; i++) play(s, 2, actions[i], i === 282 ? 'up' : '');
   assert.equal(s.parries, 2);
   assert.equal(s.result, 'Cais protegido');
   assert.equal(s.kills, 4);
@@ -179,4 +179,37 @@ test('Aparo • segurar cedo não renova a janela nem absorve o dano', () => {
   assert.equal(s.life, 5);
   play(s, 1, 'guard');
   assert.equal(s.guard, 0);
+});
+
+test('Tesoura • ritmo do Junco, dois comandos antecipados e fim sem repetição', () => {
+  const s = arena(),
+    frames = [];
+  for (let n = 1; n <= 120; n++) {
+    play(s, 1, [1, 5, 10].includes(n) ? 'x' : '');
+    if (frames.at(-1)?.[1] !== s.move?.key) frames.push([n, s.move?.key]);
+  }
+  assert.deepEqual(frames, [
+    [1, 'ponta'],
+    [26, 'volta'],
+    [51, 'giro'],
+    [91, undefined],
+  ]);
+  assert.equal(s.serial, 3);
+});
+test('Adagas • aceita o segundo toque durante o impacto, sem inventar o terceiro', () => {
+  const s = arena();
+  s.foes = [foe(false, s.p.x + 29, 10)];
+  play(s, 14, 'x');
+  assert.ok(s.pause > 0);
+  play(s, 65, 'x');
+  assert.equal(s.serial, 2);
+  assert.equal(s.foes[0].hp, 3);
+  assert.equal(s.move, null);
+});
+test('Adagas • toque isolado e reinício após a janela', () => {
+  const s = arena();
+  play(s, 55, 'x');
+  assert.equal(s.serial, 1);
+  play(s, 1, 'x');
+  assert.equal(s.move.key, 'ponta');
 });
