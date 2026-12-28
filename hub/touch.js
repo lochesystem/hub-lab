@@ -22,6 +22,8 @@ export function setupTouch(input,unlock){
  const cancel=e=>{
   const node=e.currentTarget;
   if(node===stick)node.firstChild.style.transform='';
+  if(!input.touch.has(e.pointerId))return;
+  if(node!==stick)input.end(node.dataset.a);
   node.classList.remove('on');input.touch.delete(e.pointerId)
  };
  const apply=e=>{
@@ -34,7 +36,7 @@ export function setupTouch(input,unlock){
   input.touch.set(e.pointerId,{x:Math.abs(x)<.12?0:x,y})
  };
  const attach=n=>{
-  n.onpointerdown=e=>{e.preventDefault();input.use('touch');unlock();n.setPointerCapture(e.pointerId);apply(e);if(n!==stick)input.record(n.dataset.a)};
+  n.onpointerdown=e=>{e.preventDefault();input.use('touch');unlock();n.setPointerCapture(e.pointerId);apply(e);if(n!==stick)input.begin(n.dataset.a)};
   n.onpointermove=e=>{if(n===stick&&n.hasPointerCapture(e.pointerId))apply(e)};
   n.onlostpointercapture=n.onpointerup=n.onpointercancel=cancel;
  };

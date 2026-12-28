@@ -19,12 +19,12 @@ export function remap(k,index){
 export class Input {
  constructor(onDevice){
   this.keys=new Set();this.touch=new Map();this.raw=new Set();this.held=new Set();this.pressed=new Set();this.released=new Set();this.axis=0;
-  this.history=[];this.repeat={};this.device='keyboard';this.onDevice=onDevice;
+  this.strikes=[];this.edge=new Set();this.history=[];this.repeat={};this.device='keyboard';this.onDevice=onDevice;
   const key=(e,down)=>{
    const a=bindings[e.code];if(!a||e.ctrlKey||e.altKey||e.metaKey)return;
    e.preventDefault();if(e.repeat)return;
-   if(down){this.use('keyboard');this.keys.add(e.code);this.record(a)}
-   else this.keys.delete(e.code);
+   if(down){this.use('keyboard');this.keys.add(e.code);this.begin(a)}
+   else {this.keys.delete(e.code);this.end(a)}
   };
   window.addEventListener('keydown',e=>key(e,true));
   window.addEventListener('keyup',e=>key(e,false));
@@ -32,8 +32,18 @@ export class Input {
   window.addEventListener('gamepadconnected',()=>this.use('pad'));
  }
  use(mode){if(mode!==this.device){this.device=mode;this.onDevice(mode)}}
+ begin(a){
+  this.edge.add(a);this.record(a)
+ }
+ end(a){
+  this.edge.delete(a);this.released.add(a)
+ }
  record(a){
-  if(!this.held.has(a))this.pressed.add(a);
+  if(a==='x'||a==='y'){
+   // Keep taps in order, even if several arrive between animation frames.
+   if(this.strikes.length<3)this.strikes.push(a);
+   this.pressed.add(this.strikes[0]);
+  }else this.pressed.add(a);
   if(this.history[0]?.a!==a||performance.now()-this.history[0].time>60)this.history.unshift({a,time:performance.now()});
   this.history.length=Math.min(9,this.history.length);
  }
@@ -65,13 +75,18 @@ export class Input {
   }
   if(held.has('left')||held.has('right'))ax=Number(held.has('right'))-Number(held.has('left'));
   if(ax<-.4)held.add('left');else if(ax>.4)held.add('right');
-  for(const a of held)if(!this.held.has(a))this.record(a);
+  for(const a of held)if(!this.held.has(a)&&!this.edge.has(a))this.record(a);
   for(const a of this.held)if(!held.has(a))this.released.add(a);
   this.axis=ax;this.held=held;
  }
  tick(){const input={axis:this.axis,down:a=>this.held.has(a),press:a=>this.pressed.has(a),up:a=>this.released.has(a)};return input}
- consume(){this.pressed.clear();this.released.clear()}
- clear(){this.keys.clear();this.touch.clear();this.held.clear();this.axis=0;this.consume();this.repeat={};this.ignore=true}
+ consume(all=true){
+  this.pressed.clear();this.released.clear();
+  if(all)this.strikes.length=0;
+  else this.strikes.shift();
+  if(this.strikes.length)this.pressed.add(this.strikes[0])
+ }
+ clear(){this.edge.clear();this.keys.clear();this.touch.clear();this.held.clear();this.axis=0;this.consume();this.repeat={};this.ignore=true}
  binding(k){return mapping()[k]}
  pulse(ms=40,strong=.4){
   if(!config.buzz||this.device!=='pad')return;

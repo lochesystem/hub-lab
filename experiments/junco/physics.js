@@ -12,11 +12,11 @@ export class World{
   this.p={x,y,vx:0,vy:0,h:26,dir:1,hp:5,ground:this.platforms.find(o=>o.y===y&&x>=o.x&&x<=o.x+o.w),
    air:true,airDash:true,anim:0,state:'idle',frame:0,wall:0,wallCd:0,land:0,step:0,roll:0,brake:0,turn:0,
    guard:false,parry:0,power:0,dash:0,dashCd:0,inv:0,stun:0,dead:0,jump:0,coyote:.1,drop:0,attack:null,lock:false};
-  this.check=checkpoints.filter(v=>v<=x).at(-1)||52;
+  this.link=null;this.chain=0;this.last='';this.lastTime=0;this.check=checkpoints.filter(v=>v<=x).at(-1)||52;
   this.blade=null;this.boxes=[];this.streak=0;this.freeze=0;this.emit('reset');
  }
  stat(name){this.stats[name]=(this.stats[name]||0)+1}
- train(i){this.practice=i;this.last='';this.lastTime=0;this.targets=dummies();this.reset(2352-(i===4?39:24));this.p.lock=true}
+ train(i){this.practice=i;this.last='';this.lastTime=0;this.targets=dummies();this.reset(2352-(i===4?38:26));this.p.lock=true}
  nearest(){
   const p=this.p;
   return this.targets.filter(t=>!t.respawn).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
@@ -46,14 +46,23 @@ export class World{
   }
  }
  start(keys,part=0,queued=''){
-  const p=this.p,idx=pick(keys,this.practice,p.power>0);
+  const p=this.p,prev=p.attack||this.link,idx=pick(keys,null,prev?.powered??(p.power>0));
   if(idx<0)return false;
   if(!part&&p.lock)this.face();
-  const prev=p.attack,dir=prev?.dir??p.dir;
+  const dir=prev?.dir??p.dir;this.link=null;
   const C=combos[idx],k=C.cut[part];
   p.attack={keys,part,queued,idx,dir,e:0,frame:k,hit:new Set(),powered:prev?.powered??(p.power>0),
     root:this.poses[C.start+k],duration:C.durations[part],launched:false,hitstop:false,impact:false};
-  p.guard=false;p.roll=0;p.vx*=.22;p.anim=0;
+  // Shared prefixes must play the same in guided training and free play.
+  // Spread a change of side over the dash leading into the reverse cut.
+  if(keys==='XYY'){
+   p.attack.cross=32;
+   p.attack.high=prev?.high||0;
+   p.inv=Math.max(p.inv,.16);
+  }
+  if(keys==='XY')p.attack.rise=13;
+  if(keys==='YY'&&this.blade){this.blade.state='in';this.blade.harmless=true}
+  p.guard=false;p.roll=0;p.vx=0;p.anim=0;
   if(!part)p.power=0;
   this.emit('swing',keys.at(-1));return true;
  }
@@ -64,6 +73,7 @@ export class World{
    this.stat(a.keys);this.emit('finish',c);
    if(this.practice!=null&&combos[this.practice].keys===a.keys){this.stat('trained');this.emit('trained')}
   }
+  this.link=a.part<2?{keys:a.keys,dir:a.dir,powered:a.powered,t:.18,high:a.high||0}:null;
   p.attack=null;this.boxes=[];p.anim=0;
  }
  hit(d,damage,dir,heavy=false,lift=0){
@@ -83,15 +93,6 @@ export class World{
    const next=a.keys+a.queued+key;
    if(pick(next,this.practice,a.powered)>=0){
     a.queued+=key;
-    // Route a buffered chord before its first contact. Late inputs fork at the next cut.
-    if(a.e/a.duration<.34){
-     const target=pick(next,this.practice,a.powered);
-     if(target!==a.idx){
-      a.idx=target;const c=combos[target];
-      a.frame=frameAt(target,a.part,a.e/a.duration);
-      a.root=this.poses[c.start+a.frame];a.duration=c.durations[a.part];
-     }
-    }
    }
   }
   const c=combos[a.idx];a.e+=dt*this.opt.attack;
@@ -100,15 +101,24 @@ export class World{
   const pose=this.poses[c.start+frame];const last=a.root;
   const airborne=a.idx===2||a.idx===5||a.idx===3;
   const delta=(pose[0]-last[0])*a.dir;
+  if(a.cross){
+   const advance=Math.min(a.cross,dt*this.opt.attack*310);
+   this.moveX(a.dir*advance);a.cross-=advance;
+   if(a.high){const dy=Math.min(a.high,advance);this.moveY(dy);a.high-=dy}
+  }
+  if(a.rise){
+   const dy=Math.min(a.rise,dt*this.opt.attack*202);
+   this.moveY(-dy);a.rise-=dy;p.vy=0
+  }
   this.moveX(delta);a.root=pose;p.frame=c.start+frame;
   if(airborne&&pose[1]!==last[1]){
    this.moveY(last[1]-pose[1]);p.vy=0;
   }
-  if(a.idx===2&&a.part===1&&a.frame<18&&frame>=18&&p.ground){this.moveY(-15);p.vy=-55}
+  if(a.idx===2&&a.part===1)a.high=pose[1];
   if(a.idx===2&&a.part===2&&frame>=39&&!p.ground)p.vy=Math.max(530,p.vy);
   if(a.idx===5&&a.part===0&&frame<10){p.guard=true;p.parry=.025}
   else p.guard=false;
-  if(a.idx===4&&frame>=10&&!a.launched&&a.part===0){
+  if(a.idx===4&&frame>=10&&!a.launched&&a.part===0&&a.queued[0]!=='Y'){
    this.blade={x:p.x+a.dir*7,y:p.y-16,v:a.dir*435,dir:a.dir,t:0,hit:new Set(),state:'out',rot:0};
    a.launched=true;this.emit('throw');
   }
@@ -125,7 +135,7 @@ export class World{
    if(a.idx===3&&a.part===2)which=2;
    const facing=strike[2]*a.dir;
    for(const b of which===2?[0,1]:[which]){
-    if(a.idx===4&&b===1&&this.blade)continue;
+    if(a.idx===4&&b===1&&((a.part===0&&a.launched)||a.part===2))continue;
     const box=daggerBox({x:p.x,y:p.y,dir:a.dir},strike,b);
     if(a.part===2&&a.idx===5){
       box.x=p.x+(facing<0?-(a.powered?53:37):0);box.w=a.powered?53:37;
@@ -155,20 +165,22 @@ export class World{
   }
   const returning=b.state==='in';
   if(returning){
+   if(!b.wasIn){b.wasIn=true;this.emit('return')}
+   b.hit=b.onReturn??=new Set();
    const dx=p.x-b.x,dy=p.y-16-b.y,r=Math.hypot(dx,dy);
    if(r<6||b.t>1.4){this.blade=null;this.emit('catch');return}
    b.x+=dx/r*540*dt;b.y+=dy/r*540*dt;
   }
-  for(const d of this.targets)if(!d.respawn&&!b.hit.has(d)&&overlaps(postBody(d),{x:b.x-5,y:b.y-3,w:10,h:6})){
+  for(const d of this.targets)if(!b.harmless&&!d.respawn&&!b.hit.has(d)&&overlaps(postBody(d),{x:b.x-5,y:b.y-3,w:10,h:6})){
    this.hit(d,returning?19:15,returning?-b.dir:b.dir,returning);
    b.hit.add(d);
    if(!returning){b.state='stuck';b.target=d;break}
   }
   if(b.state==='stuck'){
     b.x=b.target.x-b.dir*4;
-    if(b.t>.54||b.target.respawn||Math.abs(b.x-p.x)>90)b.state='in';
+    if(b.t>.63||b.target.respawn||Math.abs(b.x-p.x)>90)b.state='in';
   }
-  if(b.state==='in'&&!b.wasIn){b.hit.clear();b.wasIn=true;this.emit('return')}
+  if(b.state==='in'&&!b.wasIn){b.wasIn=true;this.emit('return')}
  }
  damagePlayer(dir){
   const p=this.p;if(p.dead||p.inv>0)return;
@@ -177,7 +189,7 @@ export class World{
   }
   if(p.guard){p.vx=dir*55;this.emit('block',p);return}
   if(this.opt.god)return;
-  p.hp--;p.stun=.29;p.inv=.9;p.vx=dir*110;p.vy=-105;p.ground=null;p.attack=null;p.dash=0;
+  this.link=null;this.boxes=[];p.hp--;p.stun=.29;p.inv=.9;p.vx=dir*110;p.vy=-105;p.ground=null;p.attack=null;p.dash=0;
   this.emit('hurt');if(!p.hp){p.dead=1.44;p.stun=0;this.stat('death')}
  }
  tickTargets(dt){
@@ -252,8 +264,10 @@ export class World{
   const key=I.press('x')?'X':I.press('y')?'Y':'';
   const crouch=down&&p.ground&&!p.attack&&!p.guard;
   p.h=p.dash||crouch?16:26;
+  if(this.link&&((this.link.t-=dt)<=0||p.stun||p.guard||p.dash||p.dir!==this.link.dir||I.press('jump')))this.link=null;
   if(!p.dash&&!p.stun&&!p.guard&&key&&!p.attack){
-   this.start(key);
+   const branch=this.link?.keys+key;
+   if(!this.link||!this.start(branch,branch.length-1))this.start(key);
   }else if(!p.stun&&!p.dash&&p.attack){
    this.tickAttack(dt,key);
   }

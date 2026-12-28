@@ -236,12 +236,13 @@ function quit(){game?.destroy();game=null;mod=null;assets=null;comboId=0;input.c
 function skip(){video.pause();intro.hidden=true;show('home');if(started)audio.unlock()}
 function resize(){ratio=size();game?.resize(ratio)}
 setupTouch(input,unlock);window.addEventListener('resize',resize);
+window.addEventListener('gamepaddisconnected',()=>{pause();toast('Controle desconectado')});
 window.addEventListener('blur',()=>{input.clear();pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){input.clear();pause();audio.suspend()}else if(started){audio.unlock();audio.duck(!!game&&page!=='play')}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch')input.use('touch');
- if(page==='intro'){started=true;skip();unlock();return}
+ if(page==='intro'){skip();unlock();return}
  unlock()
 },{capture:true});
 window.addEventListener('keydown',e=>{if(!e.repeat&&page!=='intro')unlock()});
@@ -253,8 +254,9 @@ function stepFrame(){
 }
 function menuControls(now){
  const I=input.tick();
+ if(page==='loading'){if(I.press('pause')||I.press('back')||I.press('dash'))back();return}
  if(page==='intro'){
-  if(input.pressed.size){started=true;skip();unlock()}
+  if(input.pressed.size){skip();unlock()}
  }else if(I.press('pause')||I.press('back')||I.press('dash'))back();
  else if(input.capture)return;
  else if(I.press('jump')||I.press('confirm')||I.press('x')){
@@ -288,7 +290,7 @@ function loop(ms){
    input.consume();game.render(hz);
   }else{
    acc+=delta*game.opt.speed;
-   while(acc>=step){if(game.update(step,input.tick()))input.consume();acc-=step}
+   while(acc>=step){if(game.update(step,input.tick()))input.consume(false);acc-=step}
    game.render(hz);
   }
  }else{
