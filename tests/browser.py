@@ -32,7 +32,7 @@ def setup(browser, mobile=False):
                                    'height': 390 if mobile else 720},
                          has_touch=mobile, is_mobile=mobile)
     p.set_default_timeout(8500)
-    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.on('pageerror', lambda e: errors.append(e.stack))
     p.on('response', lambda r: errors.append(str(r.status)+' '+r.url) if r.status>=400 else None)
     p.add_init_script(pad)
     return p

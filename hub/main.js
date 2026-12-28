@@ -297,7 +297,7 @@ function loop(ms){
   acc=0;menuControls(ms);input.consume();
   if(!game)monitor(ms);
   const cv=$('preview');
-  if(cv&&mod)mod.preview(cv,assets,page==='combos'?comboId:Math.floor((ms-previewAt)/2550)%6,(ms-previewAt)/1000,page==='experiments');
+  if(cv&&mod){const elapsed=Math.max(0,ms-previewAt);mod.preview(cv,assets,page==='combos'?comboId:Math.floor(elapsed/2550)%6,elapsed/1000,page==='experiments')}
   if($('diag'))$('diag').textContent=input.pad?input.pad.id.slice(0,54)+' • '+(input.pad.mapping||'manual')+' · Botões '+([...input.raw].join(', ')||'—')+' · Eixos '+input.pad.axes.slice(0,4).map(v=>v.toFixed(2)).join(' / '):'Nenhum controle detectado. Conecte o GameSir e pressione A.';
  }
  requestAnimationFrame(loop)
