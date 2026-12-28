@@ -136,3 +136,14 @@ test('Os seis combos contra seis bonecos diferentes em uma tomada, incluindo par
   assert.deepEqual([...contacts], [0, 1, 2, 3, 4, 5]);
   for (const keys of ['XXX', 'XXY', 'XYX', 'XYY', 'YXX', 'YYY']) assert.equal(w.stats[keys], 1);
 });
+
+test('Teto da arena mantém as orelhas visíveis com gravidade mínima', () => {
+  const w = make({ gravity: 450, jump: 560 });
+  w.reset(1182, 107);
+  tick(w, 0, 'jump', 'jump');
+  for (let i = 0; i < 400; i++) {
+    tick(w, 0, i === 90 ? 'jump' : '', 'jump');
+    assert.ok(w.p.y >= 50);
+  }
+  assert.equal(w.p.y, 107);
+});

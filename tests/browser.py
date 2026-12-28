@@ -188,15 +188,50 @@ with sync_playwright() as pw:
         wait("play")
         p.locator("#stick").wait_for(state="visible")
         shot("toque")
-        p.locator('[data-a="jump"]').tap()
-        p.wait_for_function("lab.game.world.stats.jump===1")
+        # Keep the left thumb pressed as the second thumb jumps.
+        cdp = p.context.new_cdp_session(p)
+
+        def touch_combo(rotated=False):
+            def point(selector, index, offset=0):
+                box = p.locator(selector).bounding_box()
+                return dict(
+                    id=index,
+                    x=box["x"] + box["width"] * (0.5 if rotated else 0.5 + offset),
+                    y=box["y"] + box["height"] * (0.5 + offset if rotated else 0.5),
+                )
+
+            pad = point("#stick", 1, 0.31)
+            jump = point('[data-a="jump"]', 2)
+            x = p.evaluate("lab.game.world.p.x")
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [pad]})
+            p.wait_for_function("lab.input.axis>.70")
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [pad, jump]})
+            p.wait_for_function("start=>lab.game.world.p.x>start+4 && lab.game.world.p.vy<0", arg=x)
+            assert p.evaluate("lab.input.touch.size===2")
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            p.wait_for_function("lab.input.touch.size===0 && lab.input.axis===0")
+            p.wait_for_function("!!lab.game.world.p.ground")
+
+        touch_combo()
+        assert p.evaluate("lab.game.world.stats.jump===1")
         p.set_viewport_size({"width": 390, "height": 844})
         p.wait_for_function("getComputedStyle(document.getElementById('stage')).transform!=='none'")
+        touch_combo(True)
+        assert p.evaluate("lab.game.world.stats.jump===2")
         p.locator("#pause").tap()
         wait("pause")
         shot("vertical")
-        btn("Continuar").tap()
+        btn("Lista de combos").tap()
+        wait("combos")
+        btn("Tesoura").tap()
         wait("play")
+        for _ in range(3):
+            p.locator('[data-a="x"]').tap()
+        p.wait_for_function("lab.game.world.stats.trained===1")
+        p.locator("#retry").tap()
+        p.wait_for_function("lab.game.world.targets.at(-1).hp===100")
+        p.locator("#endTraining").tap()
+        assert p.evaluate("lab.game.world.practice===null")
         p.evaluate("window.connected=true")
         push(5)
         assert not p.locator("#stick").is_visible()

@@ -939,3 +939,14 @@ small,
     object-fit: contain;
   }
 }
+#practice #retry {
+  font-size: 17px;
+  color: var(--paper);
+  border-left: 1px solid #44616b;
+  padding: 6px 0 6px 17px;
+  width: auto;
+}
+#practice #retry:hover,
+#practice #endTraining:hover {
+  color: var(--cyan);
+}

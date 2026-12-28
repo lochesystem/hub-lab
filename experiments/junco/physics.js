@@ -2,6 +2,24 @@ import { floor, width, makeMap, dummies, advanceMap, checkpoints } from './map.j
 import { body, combos, clamp, sign, postBody, overlaps, pick, frameAt, daggerBox } from './combat.js';
 const decay = (n, dt) => Math.max(0, n - dt);
 const approach = (n, target, v) => (n < target ? Math.min(target, n + v) : Math.max(target, n - v));
+function animationState(p, crouch) {
+  if (p.stun) return 'hurt';
+  if (p.dash) return 'dash';
+  if (p.attack) return 'attack';
+  if (p.guard) return 'guard';
+  if (p.wall && !p.ground && p.vy > 0) return 'wall';
+  if (p.roll) return 'roll';
+  if (!p.ground) {
+    if (p.vy < -45) return 'up';
+    return p.vy < 60 ? 'apex' : 'fall';
+  }
+  if (crouch) return 'crouch';
+  if (p.land) return 'land';
+  if (p.turn) return 'turn';
+  if (p.brake) return 'brake';
+  if (Math.abs(p.vx) > 80) return 'run';
+  return Math.abs(p.vx) > 5 ? 'walk' : 'idle';
+}
 export class World {
   constructor(poses, opts, events = () => {}) {
     this.poses = poses;
@@ -110,6 +128,10 @@ export class World {
     const p = this.p,
       prev = p.y;
     p.y += dy;
+    if (p.y < 50) {
+      p.y = 50;
+      p.vy = Math.max(0, p.vy);
+    }
     p.ground = null;
     for (const o of this.platforms) {
       if (p.x + 6 <= o.x || p.x - 6 >= o.x + o.w) continue;
@@ -368,6 +390,8 @@ export class World {
     dt *= this.opt.attack;
     b.t += dt;
     b.rot += dt * 22;
+    const fromX = b.x,
+      fromY = b.y;
     if (b.state === 'out') {
       b.x += b.v * dt;
       if (
@@ -393,15 +417,21 @@ export class World {
         this.emit('catch');
         return;
       }
-      b.x += (dx / r) * 540 * dt;
-      b.y += (dy / r) * 540 * dt;
+      const travel = Math.min(r, 540 * dt);
+      b.x += (dx / r) * travel;
+      b.y += (dy / r) * travel;
     }
     for (const d of this.targets)
       if (
         !b.harmless &&
         !d.respawn &&
         !b.hit.has(d) &&
-        overlaps(postBody(d), { x: b.x - 5, y: b.y - 3, w: 10, h: 6 })
+        overlaps(postBody(d), {
+          x: Math.min(fromX, b.x) - 5,
+          y: Math.min(fromY, b.y) - 3,
+          w: 10 + Math.abs(b.x - fromX),
+          h: 6 + Math.abs(b.y - fromY),
+        })
       ) {
         this.hit(d, returning ? 19 : 15, returning ? -b.dir : b.dir, true);
         b.hit.add(d);
@@ -694,37 +724,7 @@ export class World {
   }
   pose(dt, crouch) {
     const p = this.p;
-    const state = p.stun
-      ? 'hurt'
-      : p.dash
-        ? 'dash'
-        : p.attack
-          ? 'attack'
-          : p.guard
-            ? 'guard'
-            : p.wall && !p.ground && p.vy > 0
-              ? 'wall'
-              : p.roll
-                ? 'roll'
-                : !p.ground
-                  ? p.vy < -45
-                    ? 'up'
-                    : p.vy < 60
-                      ? 'apex'
-                      : 'fall'
-                  : crouch
-                    ? 'crouch'
-                    : p.land
-                      ? 'land'
-                      : p.turn
-                        ? 'turn'
-                        : p.brake
-                          ? 'brake'
-                          : Math.abs(p.vx) > 80
-                            ? 'run'
-                            : Math.abs(p.vx) > 5
-                              ? 'walk'
-                              : 'idle';
+    const state = animationState(p, crouch);
     if (state !== p.state) {
       p.state = state;
       p.anim = 0;
@@ -753,7 +753,7 @@ export class World {
         p.frame = loop(108, 6, 24);
         break;
       case 'dash':
-        p.frame = 128 + Math.floor((1 - (p.dash * 1000) / this.opt.dashTime) * 13);
+        p.frame = 128 + Math.floor(clamp(1 - (p.dash * 1000) / this.opt.dashTime, 0, 1) * 13);
         break;
       case 'wall':
         p.frame = loop(587, 12, 16);

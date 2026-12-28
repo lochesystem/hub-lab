@@ -162,3 +162,16 @@ test('Derrota termina com respawn no marco e todos os corações', () => {
   assert.equal(w.p.hp, 5);
   assert.equal(w.p.x, 1468);
 });
+
+test('As duas passagens da lâmina são registradas em toda a faixa de velocidades', () => {
+  for (let rate = 50; rate <= 200; rate += 5) {
+    for (const c of combos) {
+      const w = make({ attack: rate / 100 });
+      w.train(c.id);
+      sequence(w, c.keys, Math.round(2200 / rate), 520);
+      assert.equal(w.hits, 3, c.name + ' ' + rate + '%');
+      assert.equal(w.stats.trained, 1);
+      assert.equal(w.blade, null);
+    }
+  }
+});

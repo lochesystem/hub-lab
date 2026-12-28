@@ -29,6 +29,7 @@ export function syncTouch(input, playing) {
     (config.touch === 'auto' &&
       (input.device === 'pad' || (!navigator.maxTouchPoints && input.device !== 'touch')));
   if (touch.hidden) {
+    for (const key of input.touch.values()) if (typeof key === 'string') input.end(key);
     input.touch.clear();
     touch.querySelectorAll('.on').forEach((n) => n.classList.remove('on'));
     touch.querySelector('span').style.transform = '';

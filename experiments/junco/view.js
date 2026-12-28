@@ -1,7 +1,7 @@
 import { clamp, body, postBody, combos } from './combat.js';
 import { width, floor, districts, labels } from './map.js';
 const dir = new URL('art/', import.meta.url);
-export async function loadArt() {
+export async function loadArt({ signal } = {}) {
   const keys = ['sky', 'hills', 'mid', 'path', 'post', 'junco', 'single'];
   const images = await Promise.all(
     keys.map(async (name) => {
@@ -11,7 +11,7 @@ export async function loadArt() {
       return img;
     })
   );
-  const poses = await (await fetch(new URL('joints.json', dir))).json();
+  const poses = await (await fetch(new URL('joints.json', dir), { signal })).json();
   return { ...Object.fromEntries(keys.map((name, i) => [name, images[i]])), poses };
 }
 export function sprite(g, art, frame, x, y, f = 1, single = false) {

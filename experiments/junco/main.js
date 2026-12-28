@@ -10,6 +10,20 @@ export { panels } from './menus.js';
 export function cover(canvas, art, time) {
   preview(canvas, art, Math.floor(time / 2.55) % combos.length, time % 2.55, true);
 }
+const inputNames = {
+  up: '↑',
+  down: '↓',
+  left: '←',
+  right: '→',
+  aim: 'MIRA',
+  jump: 'SALTO',
+  pause: 'PAUSA',
+  guard: 'DEFESA',
+  combos: 'COMBOS',
+  lab: 'LAB',
+  reset: 'REINÍCIO',
+  dash: 'ESQUIVA',
+};
 const $ = (id) => document.getElementById(id);
 const keys = (s) =>
   s
@@ -235,7 +249,7 @@ export function create(ctx, art) {
           c.name +
           '</span><span class="seq">' +
           keys(c.keys) +
-          '</span><button aria-label="Sair do treino">×</button>'
+          '</span><button id="retry" aria-label="Repetir treino">Repetir</button><button id="endTraining" aria-label="Sair do treino">×</button>'
         : '';
       if (c) {
         $('practice')
@@ -243,7 +257,8 @@ export function create(ctx, art) {
           .forEach((node, i) =>
             node.classList.toggle('lit', seq.slice(0, i + 1) === c.keys.slice(0, i + 1))
           );
-        $('practice').querySelector('button').onclick = () => {
+        $('retry').onclick = () => world.train(c.id);
+        $('endTraining').onclick = () => {
           world.practice = null;
           world.p.lock = false;
         };
@@ -271,7 +286,8 @@ export function create(ctx, art) {
     $('hist').textContent = opt.history
       ? input.history
           .slice(0, 5)
-          .map((a) => a.a.toUpperCase())
+          .reverse()
+          .map(({ a }) => inputNames[a] || a.toUpperCase())
           .join(' › ')
       : '';
   }

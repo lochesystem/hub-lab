@@ -1,5 +1,5 @@
 import { audio } from '../core/audio.js';
-import { Input, actionNames, remap, padDefault } from '../core/input.js';
+import { Input, actionNames, remap } from '../core/input.js';
 import { config, save } from '../core/storage.js';
 import { catalog } from './catalog.js';
 import { icon, logo } from './icons.js';
@@ -25,7 +25,7 @@ let page = 'boot',
 let ratio = size(),
   started = false,
   returnTo = 'home',
-  pressedAt = 0,
+  controller = null,
   previewAt = 0,
   screens = null,
   notice,
@@ -170,6 +170,18 @@ function build() {
       ]) +
       '</section>'
     );
+  if (page === 'error')
+    return sheet(
+      'Experimento interrompido',
+      'HUB LAB',
+      cols(
+        '<div class="inset note">Não foi possível executar este teste. Você pode tentar novamente ou voltar ao laboratório. Os ajustes salvos estão preservados.</div>',
+        list([
+          button('Tentar novamente', () => openExperiment(current), 'restart'),
+          button('Voltar ao Hub', quit, 'home'),
+        ])
+      )
+    );
   if (page === 'loading')
     return sheet('Abrindo experimento…', 'TWIN TAILS', '<p>Preparando o cenário e os movimentos.</p>');
   if (page === 'experiments') {
@@ -226,6 +238,15 @@ function build() {
       )
     );
   if (page === 'settings') return settings();
+  if (page === 'controls' && mod?.controlHelp && returnTo === 'experiments')
+    return sheet(
+      'Controles',
+      manifest.name,
+      cols(
+        '<p>' + mod.controlHelp + '</p>',
+        list([button('Configurar GameSir', go('mapping'), 'pad'), button('Voltar', back, 'back')])
+      )
+    );
   if (page === 'controls') return controlsPage();
   if (page === 'mapping') return mappingPage();
   if (screens?.build) {
@@ -477,14 +498,9 @@ function back() {
       show(game ? 'pause' : 'home', game ? 2 : 1);
       break;
     case 'loading':
-      loading++;
-      show('home');
-      break;
     case 'experiments':
-      mod = null;
-      assets = null;
-      manifest = null;
-      show('home');
+    case 'error':
+      quit();
       break;
     case 'intro':
       skip();
@@ -494,13 +510,33 @@ function back() {
   }
 }
 async function openExperiment(i, direct = false) {
+  controller?.abort();
+  controller = new AbortController();
+  const { signal } = controller;
   const token = ++loading;
+  assets = null;
+  manifest = null;
+  mod = null;
   current = i;
   show('loading');
   try {
     const item = catalog[i];
-    const [m, source] = await Promise.all([fetch(item.manifest).then((r) => r.json()), item.import()]);
-    const art = await source.load();
+    const [m, source] = await Promise.all([
+      fetch(item.manifest, { signal }).then((r) => {
+        if (!r.ok) throw Error('Manifesto indisponível');
+        return r.json();
+      }),
+      item.import(),
+    ]);
+    if (loading !== token) return;
+    if (
+      m.id !== item.id ||
+      !Array.isArray(m.inputs) ||
+      typeof source.create !== 'function' ||
+      typeof source.cover !== 'function'
+    )
+      throw Error('Registro de experimento inválido');
+    const art = await source.load?.({ signal });
     if (loading !== token) return;
     manifest = m;
     mod = source;
@@ -508,18 +544,27 @@ async function openExperiment(i, direct = false) {
     previewAt = performance.now();
     if (direct) launch();
     else show('experiments');
-  } catch (e) {
-    console.error(e);
-    if (token === loading) {
-      game?.destroy();
-      game = mod = assets = screens = null;
-      show('home');
-      toast('Erro ao carregar o experimento. Tente novamente.');
-    }
+  } catch (error) {
+    if (token === loading) failExperiment(error);
   }
 }
+function failExperiment(error) {
+  console.error('Experimento ' + catalog[current].id, error);
+  quit('error');
+}
 function launch() {
-  game = mod.create(ctx, assets);
+  try {
+    beginSession();
+  } catch (error) {
+    failExperiment(error);
+  }
+}
+function beginSession() {
+  const session = { ...ctx, signal: controller.signal };
+  game = mod.create(session, assets);
+  for (const name of ['resize', 'reset', 'destroy', 'update', 'render']) {
+    if (typeof game?.[name] !== 'function') throw Error('Experimento sem método ' + name);
+  }
   game.resize(ratio);
   const ui = {
     button,
@@ -568,8 +613,16 @@ function restart() {
   game.resetTargets?.();
   resume();
 }
-function quit() {
-  game?.destroy();
+function quit(destination = 'home') {
+  ++loading;
+  controller?.abort();
+  controller = null;
+  try {
+    game?.destroy?.();
+  } catch (error) {
+    console.error(error);
+  }
+  manifest = null;
   $('hud').replaceChildren();
   audio.stop();
   game = null;
@@ -579,7 +632,7 @@ function quit() {
   input.clear();
   audio.duck(false);
   history.replaceState(null, '', location.pathname);
-  show('home');
+  show(destination);
 }
 function skip() {
   video.pause();
@@ -680,6 +733,15 @@ function menuControls(now) {
   }
 }
 function loop(ms) {
+  try {
+    tickFrame(ms);
+  } catch (error) {
+    if (!mod && !game) throw error;
+    failExperiment(error);
+  }
+  requestAnimationFrame(loop);
+}
+function tickFrame(ms) {
   if (notice && ms >= notice) {
     $('notice').textContent = '';
     notice = 0;
@@ -743,7 +805,6 @@ function loop(ms) {
             .join(' / ')
         : 'Nenhum controle detectado. Conecte o GameSir e pressione A.';
   }
-  requestAnimationFrame(loop);
 }
 const direct = catalog.findIndex((e) => e.id === query.get('experiment'));
 if (direct >= 0) openExperiment(direct, true);

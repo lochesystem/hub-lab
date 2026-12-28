@@ -1,9 +1,70 @@
 # Hub Lab · Twin Tails
 
-[Entrar no laboratório](https://lochesystem.github.io/hub-lab/) · [Jogar Junco](https://lochesystem.github.io/hub-lab/?experiment=junco) · [Depuração](https://lochesystem.github.io/hub-lab/?experiment=junco&debug=1)
+[**Abrir o laboratório**](https://lochesystem.github.io/hub-lab/) · [**Jogar Junco**](https://lochesystem.github.io/hub-lab/?experiment=junco) · [**Inspecionar colisões**](https://lochesystem.github.io/hub-lab/?experiment=junco&debug=1)
+
+![Testes do laboratório](https://github.com/lochesystem/hub-lab/actions/workflows/tests.yml/badge.svg)
+
+O Hub Lab reúne protótipos jogáveis da Twin Tails. Abra **Experimentos**, escolha um teste e pressione **Iniciar experimento**. O catálogo carrega os recursos de cada teste sob demanda. É possível voltar ao Hub pela pausa.
+
+![Tela inicial do Hub Lab com Junco no monitor](docs/images/hub.webp)
 
 ## EXP-001 · Junco — Duas Lâminas
 
-Treino de plataforma e combate com duas adagas. Use o direcional para correr, A para saltar, B para esquivar, X e Y para atacar. A lista de combos no menu de pausa abre o treino de cada sequência. No teclado, use A/D, Espaço, L, J/K e Tab. A tecla F2 abre as ferramentas do laboratório.
+O primeiro experimento combina plataforma lateral e combate com duas adagas. Atravesse os bambuzais, suba o poço pelas paredes e treine em sete alvos. Para ir direto à luta, use **Pausa → Escolher trecho → Pátio de treino**. Prefere praticar um golpe específico? Entre em **Lista de combos** e selecione a sequência.
 
-Execute `npm start` na raiz com Python 3 instalado e abra [localhost:8080](http://localhost:8080/). Os módulos JavaScript e os arquivos de arte são servidos diretamente.
+![Junco no pátio de treino](docs/images/junco.webp)
+
+| Ação | GameSir · perfil Xbox | Teclado |
+| --- | --- | --- |
+| Mover / correr | Analógico esquerdo ou direcional | A / D ou setas |
+| Agachar / descer da passarela | ↓ / ↓ + A | S / S + Espaço |
+| Saltar, saltar no ar ou na parede | A | Espaço |
+| Esquivar no chão ou no ar | B | L |
+| Corte leve / forte | X / Y | J / K |
+| Defender / aparar | LB | Shift |
+| Alternar mira | RB | Q |
+| Reposicionar | Select / View | R |
+| Pausar ou retomar | Start / Menu | Esc ou P |
+| Combos / laboratório | Pelo menu de pausa | Tab / F2 |
+| Confirmar / voltar nos menus | A / B | Enter / Esc |
+| Tela cheia | Ícone no topo do menu | F |
+
+No celular, vire para paisagem. O direcional e os botões aceitam vários dedos e desaparecem ao usar o controle no modo automático. Se os comandos saírem invertidos, abra **Controles → Configurar GameSir**. Escolha um perfil ou selecione uma ação e aperte o botão que deseja associar. O navegador precisa reconhecer o controle. O áudio pode exigir um primeiro toque, clique ou tecla.
+
+### Combos
+
+Cada letra representa um toque. O primeiro X abre quatro caminhos. O segundo toque escolhe entre continuar no chão e subir. O terceiro decide o finalizador.
+
+| Sequência | Teclado | Técnica | Para experimentar |
+| --- | --- | --- | --- |
+| X X X | J J J | Tesoura | Alterne dois cortes e feche as lâminas em X. |
+| X X Y | J J K | Raiz rasteira | Abaixe o corpo e termine lançando o alvo. |
+| X Y X | J K J | Lua partida | Suba, corte no ar e caia sobre o alvo. |
+| X Y Y | J K K | Passo fantasma | Atravesse o alvo, vire e corte no retorno. |
+| Y X X | K J J | Fio de retorno | Lance a adaga, avance e recolha pelo fio. |
+| Y Y Y | K K K | Olho do vendaval | Apare o ataque da sentinela antes da sequência para ampliar o golpe. |
+
+**Primeiro exercício.** Escolha Fio de retorno e tente acertar três vezes. Em seguida, ative as áreas de ataque e reduza a velocidade para 50%. Observe como a segunda lâmina se separa da mão, fica presa e volta. Use **Repetir** para restaurar o alvo.
+
+## Rodar e testar
+
+O jogo é estático, usa módulos ES e Canvas 2D. Não requer instalação de pacotes para jogar. Para servir localmente, use Python 3 na raiz do repositório.
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Abra [localhost:8080](http://localhost:8080/). No Windows, pode usar `py -m http.server 8080 --bind 127.0.0.1`. Abrir o HTML como arquivo local impede o carregamento de módulos e manifestos em vários navegadores.
+
+Com Node.js 22 ou superior, execute `npm test` para a suíte de jogo e `npm run test:stress` para simular mais de um milhão de passos. Os roteiros de navegador, gravação e regeneração dos recursos estão no [guia de validação](docs/validacao.md).
+
+## Desenvolvimento
+
+- [Como registrar o próximo experimento](docs/novo-experimento.md)
+- [Arquitetura e ciclo de vida](docs/arquitetura.md)
+- [Movimento, alvos, controles e laboratório](docs/junco.md)
+- [Testes, captura e exportação](docs/validacao.md)
+- [Arte, som e fontes](docs/recursos.md)
+- [Histórico de versões](CHANGELOG.md)
+
+A raiz de `main` é publicada automaticamente pelo GitHub Pages. Os testes em [GitHub Actions](https://github.com/lochesystem/hub-lab/actions) rodam em paralelo à publicação. Confira tanto a implantação quanto o resultado dos testes.
