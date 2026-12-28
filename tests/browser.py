@@ -85,7 +85,7 @@ with sync_playwright() as pw:
         btn('Física e combate').click()
         wait('physics')
         p.keyboard.press('ArrowRight')
-        assert p.evaluate('lab.game.opt.run')==190
+        p.wait_for_function("lab.game.opt.run===190")
         btn('Salvar ajustes').click()
         p.keyboard.press('Escape')
         wait('lab')

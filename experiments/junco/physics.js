@@ -295,7 +295,7 @@ export class World{
    p.land=clamp(speed/4000,.05,.115);p.roll=0;this.emit('land',speed);
   }
   if(p.y>550){this.reset(this.check);return true}
-  if(p.ground)for(const x of checkpoints)if(p.x>=x&&p.x<x+40)this.check=x;
+  if(p.ground)this.check=checkpoints.filter(x=>x<=p.x).at(-1)||52;
   this.projectile(dt);
   this.pose(dt,crouch);
   return true;
