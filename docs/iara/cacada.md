@@ -17,7 +17,7 @@ Na primeira onda, observe os espinhos de brasa e o agachamento do cão. Espere o
 | Arco | K | Y |
 | Repetir após vitória ou derrota | J | X |
 
-Os golpes começam no chão. Pressione o próximo ataque perto da recuperação. A fila guarda uma intenção por 0,32 s. Sem direção, o arco vira para o voador vivo ou para o cão caso esteja sozinho. A flecha segue em linha reta depois de sair. Abra a pausa para ver a ajuda ou reiniciar.
+Os golpes começam no chão. Pressione o próximo ataque perto da recuperação. A fila guarda uma intenção por 0,32 s. O arco vira para o voador vivo ou para o cão caso esteja sozinho. A flecha segue em linha reta depois de sair. Abra a pausa para ver a ajuda ou reiniciar.
 
 ## Estudos dos 284 quadros enviados
 
@@ -25,13 +25,34 @@ Os golpes começam no chão. Pressione o próximo ataque perto da recuperação.
 - 6633, 155 quadros. Piscar, comprimir, atacar e se desfazer em partes separam intenção e resultado. O olho da mariposa acende no aviso. As partículas na derrota desaparecem sem gerar adversários extras.
 - 6634, 55 quadros. O inseto alterna dois extremos muito rápidos e recolhe as asas no mergulho. Mantivemos a dobra e abrimos uma janela de mira de 0,66 s. O destino fica fixo para permitir esquiva.
 - 6636, 12 quadros. As patas dianteiras e traseiras trabalham em fases opostas. A cauda e as cristas do cão respondem ao dorso.
-- 6637, 6 quadros. Recolhimento, salto estendido e contato anterior orientaram as oito poses de bote. A altura real segue um arco sobre o piso.
+- 6637, 6 quadros. Recolhimento, salto estendido e contato anterior orientaram as primeiras poses de bote. A altura real segue um arco sobre o piso.
+
+## Rastro · revisão de 28 de dezembro
+
+Nos vídeos 5192 e 5193, cada um com 135 quadros, o apoio no passo difere da corrida estendida. O cão persegue em trote e reserva a extensão máxima para o bote. Os GIFs 6636 e 6637 orientaram a defasagem das patas e a sequência de compressão, voo e pouso.
+
+O antigo ciclo de 12 desenhos avançava pelo relógio mesmo em repouso. Agora cada pixel de deslocamento do centro arredondado avança um quadro. Enquanto uma pata sustenta o peso, ela percorre um pixel local no sentido oposto. A perna distante começa meia passada depois da próxima. O quadril antecede a ponta da cauda. A validação percorre os 32 quadros nos dois sentidos e confere os pixels de apoio na folha.
+
+| Células em cao.png | Ação |
+|---|---|
+| 0–31 | Trote |
+| 32–43 | Preparação |
+| 44–59 | Bote |
+| 60–67 | Aterrissagem |
+| 68–71 | Reação |
+| 72–79 | Respiração |
+
+O cão usa oito colunas de 80 × 64, origem em (40,34). A mariposa continua em fauna.png. O cão antigo permanece nessa folha só para comparação.
+
+Antes, só o projétil apontava para o alvo. Agora mira.png tem 37 linhas de −90° a +90° em passos de 5°, com 24 poses de 96 × 96 por linha, origem (44,76). Elas substituem os quadros 6–29 da ação de 32 quadros. As poses são rasterizadas por código antes do jogo. O cotovelo recua na puxada e a cabeça sai da linha da corda em ângulos altos. A simulação recalcula a direção até o primeiro instante do quadro 22. A animação arredonda para a linha mais próxima e a flecha conserva o ângulo contínuo. Um alvo que se move depois pode escapar.
+
+Para rever, use K na primeira onda enquanto o cão se aproxima. Na segunda, deixe a mariposa cruzar a Iara e atire enquanto ela sobe. Confira também o pouso do cão e o retorno ao repouso depois de uma esquiva.
 
 ## Integração e revisão
 
 O experimento usa o cenário, a corrida e os saltos da Iara. Uma configuração de terreno plano impede colisões com plataformas invisíveis e a coleta de sinos. O percurso original continua com seu próprio terreno. O dash lê o avanço acumulado do arquivo de tempos uma única vez. A flecha que aparecia na folha de demonstração foi removida para evitar duplicação com o projétil jogável.
 
-Na folha fauna.png, leia oito colunas de 64 × 64. Cão nas células 0–31 e mariposa nas 32–63. Dentro de cada grupo, 0–11 para deslocamento, 12–19 para aviso, 20–27 para ataque e 28–31 para reação. A derrota usa fragmentos em tempo real. Em combate.png cada célula mede 192 × 160. O ponto de referência é (96,122). tempos.json registra pulsos a 60 Hz, deslocamento do tronco, altura e avanço. A simulação roda a 120 Hz.
+Na folha fauna.png, leia oito colunas de 64 × 64. Versão inicial do cão nas células 0–31 e mariposa nas 32–63. Dentro de cada grupo, 0–11 para deslocamento, 12–19 para aviso, 20–27 para ataque e 28–31 para reação. A derrota usa fragmentos em tempo real. Em combate.png cada célula mede 192 × 160. O ponto de referência é (96,122). tempos.json registra pulsos a 60 Hz, deslocamento do tronco, altura e avanço. A simulação roda a 120 Hz.
 
 Ajustes futuros possíveis incluem ataques livres em pleno salto e mais variedade de padrões. O primeiro teste privilegia ler a preparação, acertar e escapar. O dano usa regiões por fase e não depende do comprimento visual das faíscas.
 
@@ -40,6 +61,8 @@ Para reproduzir a folha dos inimigos na raiz do projeto, use Node e FFmpeg.
 ```sh
 node tools/cacada/fauna.cjs /tmp/fauna.rgba
 ffmpeg -y -f rawvideo -pix_fmt rgba -s 512x512 -i /tmp/fauna.rgba -frames:v 1 experiments/cacada/fauna.png
+node tools/cacada/cao.cjs
+node tools/cacada/mira.cjs
 python3 tools/cacada/validar.py
 npm test
 npm run test:browser

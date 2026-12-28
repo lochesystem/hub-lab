@@ -1,5 +1,9 @@
 # Histórico do Hub Lab
 
+## 0.4.1 · 28 de dezembro de 2026
+
+- Iara · Caçada ganhou um novo cão de brasa com trote sincronizado ao piso e mira do arco acompanhando o alvo até a soltura.
+
 ## 0.4.0 · 28 de dezembro de 2026
 
 - Novo teste Iara · Caçada com três ondas, dois inimigos e combate com adagas, arco e dash elétrico. O percurso dos sinos permanece no catálogo.

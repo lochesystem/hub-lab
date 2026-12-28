@@ -81,7 +81,7 @@ test('Caçada • oponente sinaliza antes de atacar, há invulnerabilidade e der
       last = i;
       aim = false;
     }
-    assert.ok(frameFoe(s.foes[0]) < 32);
+    assert.ok(frameFoe(s.foes[0]) < 80);
   }
   assert.equal(s.result, 'Derrota');
 });
@@ -104,4 +104,51 @@ test('Caçada • partida integral usando apenas comandos', () => {
   assert.equal(s.result, 'Cais protegido');
   assert.equal(s.kills, 4);
   assert.equal(s.life, 4);
+});
+test('Caçada • o trote acompanha pixels percorridos e para em repouso', () => {
+  for (const dir of [-1, 1]) {
+    const s = arena();
+    s.p.x = 160;
+    const e = foe(false, 160 - dir * 130, 10);
+    s.foes = [e];
+    const seen = new Set();
+    for (let i = 0; i < 150; i++) {
+      play(s, 1);
+      const frame = frameFoe(e);
+      seen.add(frame);
+      assert.equal(frame, Math.abs(Math.round(e.x) - (160 - dir * 130)) % 32);
+    }
+    assert.equal(seen.size, 32);
+    play(s, 100);
+    assert.ok(frameFoe(e) >= 72);
+    const x = e.x;
+    play(s, 70);
+    assert.equal(e.x, x);
+  }
+});
+test('Caçada • arco aponta para cima e para baixo, acompanha a troca de lado e trava ao disparar', () => {
+  for (const fly of [false, true])
+    for (const dir of [-1, 1]) {
+      const s = arena();
+      s.p.x = 160;
+      const e = foe(fly, 160 - 110 * dir, 10);
+      s.foes = [e];
+      play(s, 99, 'y');
+      assert.equal(s.move.sight.dir, -dir);
+      e.x = 160 + dir * 120;
+      play(s, 38);
+      const sight = s.move.sight;
+      assert.equal(sight.dir, dir);
+      assert.equal(Math.sign(sight.row - 18), fly ? -1 : 1);
+      assert.ok(Math.abs((sight.row - 18) * 5 - (sight.angle * 180) / Math.PI) <= 2.501);
+      while (s.move.f < 22) play(s, 1);
+      const a = s.shots[0];
+      assert.ok(a);
+      assert.ok(Math.abs(Math.atan2(a.dy, a.dx * dir) - s.move.sight.angle) < 1e-6);
+      const vel = [a.dx, a.dy];
+      e.x = 160 - dir * 110;
+      play(s, 4);
+      assert.deepEqual([a.dx, a.dy], vel);
+      assert.equal(s.move.dir, dir);
+    }
 });

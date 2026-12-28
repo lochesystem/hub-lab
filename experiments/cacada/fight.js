@@ -26,6 +26,8 @@ export function foe(fly, x, delay) {
     max: fly ? 5 : 7,
     dir: -1,
     state: 'hunt',
+    stride: 0,
+    moving: false,
     clock: 0,
     delay,
     flash: 0,
@@ -77,12 +79,17 @@ function enemy(e, s, dt) {
   if (e.state === 'hunt') {
     e.dir = Math.sign(p.x - e.x) || e.dir;
     e.delay -= dt;
-    const dx = near(e.x, p.x);
+    const dx = near(e.x, p.x),
+      old = Math.round(e.x);
     if (f) {
       e.y = towards(e.y, 75 + 7 * Math.sin(s.time * 3.4), dt * 95);
       if (dx < 75 || dx > 110) e.x += e.dir * (dx < 75 ? -1 : 1) * dt * 51;
     } else if (dx > 39) e.x += e.dir * dt * (s.wave === 3 ? 64 : 54);
     e.x = clamp(e.x, 22, s.width - 22);
+    if (!f) {
+      e.moving = dx > 39;
+      e.stride = (e.stride + Math.abs(Math.round(e.x) - old)) % 32;
+    }
     if (e.delay <= 0 && dx < (f ? 146 : 87) && (!f || e.y < 86)) {
       phase(e, 'aim');
       e.sx = e.x;
@@ -108,14 +115,33 @@ function enemy(e, s, dt) {
   }
 }
 export function frameFoe(e) {
-  const f = e.fly ? 32 : 0;
-  const len = e.fly ? 0.66 : 0.48;
-  if (e.state === 'hurt') return f + 28 + Math.min(3, Math.floor(e.clock * 24));
-  if (e.state === 'aim') return f + 12 + Math.min(7, Math.floor((e.clock / len) * 8));
-  if (e.state === 'strike')
-    return f + 20 + Math.min(7, Math.floor((e.clock / (e.fly ? 0.34 : 0.31)) * 8));
-  if (e.state === 'rest' && !e.fly) return 27;
-  return f + (Math.floor(e.clock * (e.fly ? 26 : 17)) % 12);
+  const pose = (start, count, duration) =>
+    start + Math.min(count - 1, Math.floor((e.clock * count) / duration));
+  if (!e.fly) {
+    if (e.state === 'aim') return pose(32, 12, 0.48);
+    if (e.state === 'strike') return pose(44, 16, 0.31);
+    if (e.state === 'rest') return pose(60, 8, 0.44);
+    if (e.state === 'hurt') return pose(68, 4, 0.16);
+    return e.moving ? e.stride : 72 + (Math.floor(e.clock * 10) % 8);
+  }
+  if (e.state === 'hurt') return pose(60, 4, 4 / 24);
+  if (e.state === 'aim') return pose(44, 8, 0.66);
+  if (e.state === 'strike') return pose(52, 8, 0.34);
+  return 32 + (Math.floor(e.clock * 26) % 12);
+}
+// The last drawn nock is the origin of the shot. Quantize only the atlas row.
+export function sight(p, target, root) {
+  const dir = target ? Math.sign(target.x - p.x) || p.dir : p.dir;
+  let angle = 0,
+    x,
+    y;
+  for (let i = 0; i < 4; i++) {
+    const inclination = Math.abs(Math.sin(angle));
+    x = p.x + dir * (root - 2 + Math.round(6 * inclination));
+    y = p.y - 34 + Math.round(3 * inclination);
+    angle = target ? Math.atan2(target.y - y, Math.max(0, (target.x - x) * dir)) : 0;
+  }
+  return { x, y, angle, dir, row: 18 + Math.round((angle * 36) / Math.PI) };
 }
 function start(s, key) {
   const p = s.p;
@@ -164,16 +190,19 @@ function swing(s, dt, times, emit) {
   m.root = root;
   const f = m.f,
     k = m.key;
+  if (k === 'arco' && (f < 22 || (f === 22 && m.last !== 22))) {
+    if (!m.target?.hp) m.target = s.foes.find((e) => e.hp && e.fly) || s.foes.find((e) => e.hp);
+    m.sight = sight(p, m.target, f === 22 ? times[base + 21][1] : root);
+    p.dir = m.dir = m.sight.dir;
+  }
   if (m.last !== f) {
     m.last = f;
     if (k === 'arco' && f === 22) {
-      const target = s.foes
-        .filter((e) => e.hp && (e.x - p.x) * m.dir > 0)
-        .sort((a, b) => Number(b.fly) - Number(a.fly) || near(p.x, a.x) - near(p.x, b.x))[0];
-      const x = p.x + 14 * m.dir,
-        y = p.y - 32;
-      const angle = target ? Math.atan2(target.y - y, Math.max(8, (target.x - x) * m.dir)) : 0;
-      s.shots.push({ x, y, dx: m.dir * 420 * Math.cos(angle), dy: 420 * Math.sin(angle), id: m.id });
+      const { x, y, angle } = m.sight;
+      const offset = Math.min(26, m.target ? Math.hypot(m.target.x - x, m.target.y - y) : 26);
+      const vx = m.dir * Math.cos(angle),
+        vy = Math.sin(angle);
+      s.shots.push({ x: x + offset * vx, y: y + offset * vy, dx: 420 * vx, dy: 420 * vy, id: m.id });
       emit('swing');
     }
     if (k === 'raio' && f === 9) emit('dash');
@@ -237,7 +266,7 @@ export function tick(s, dt, i, times, emit = () => {}) {
   if (s.buffer?.until < s.time) s.buffer = null;
   if (!s.move && !s.stun && s.buffer && ['ground', 'land'].includes(p.phase)) {
     if (Math.abs(i.axis) > 0.2) p.dir = Math.sign(i.axis);
-    else if (s.buffer.key === 'arco') {
+    if (s.buffer.key === 'arco') {
       const target = s.foes.find((e) => e.hp && e.fly) || s.foes.find((e) => e.hp);
       if (target) p.dir = Math.sign(target.x - p.x) || p.dir;
     }

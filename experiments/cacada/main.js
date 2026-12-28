@@ -21,13 +21,15 @@ export async function load(opts) {
     else opts.signal.addEventListener('abort', () => image.close(), { once: true });
     return image;
   }
-  const [cais, combat, enemies, times] = await Promise.all([
+  const [cais, combat, enemies, dog, bow, times] = await Promise.all([
     loadCais(opts),
     read('combate.png'),
     read('fauna.png'),
+    read('cao.png'),
+    read('mira.png'),
     read('tempos.json'),
   ]);
-  return { ...cais, combat, enemies, times };
+  return { ...cais, combat, enemies, dog, bow, times };
 }
 const dark = '#14142d',
   cream = '#fff5d5',
@@ -43,11 +45,11 @@ function text(g, str, x, y, c = cream, size = 9) {
   g.fillStyle = c;
   g.fillText(str, Math.round(x), Math.round(y));
 }
-function sprite(g, img, id, w, h, x, y, anchorX, anchorY, dir) {
+function sprite(g, img, id, w, h, x, y, anchorX, anchorY, dir, cols = 8) {
   g.save();
   g.translate(Math.round(x), Math.round(y));
   g.scale(dir, 1);
-  g.drawImage(img, (id % 8) * w, Math.floor(id / 8) * h, w, h, -anchorX, -anchorY, w, h);
+  g.drawImage(img, (id % cols) * w, Math.floor(id / cols) * h, w, h, -anchorX, -anchorY, w, h);
   g.restore();
 }
 function draw(g, art, s, preview = false) {
@@ -72,7 +74,8 @@ function draw(g, art, s, preview = false) {
       rect(g, color, e.tx - 3, e.ty + 12, 6, 1);
     }
     g.globalAlpha = e.flash > 0 && Math.floor(e.flash * 40) % 2 ? 0.58 : 1;
-    sprite(g, art.enemies, frameFoe(e), 64, 64, e.x, e.y, 32, e.fly ? 32 : 34, -e.dir);
+    if (!e.fly) sprite(g, art.dog, frameFoe(e), 80, 64, e.x, e.y, 40, 34, -e.dir);
+    else sprite(g, art.enemies, frameFoe(e), 64, 64, e.x, e.y, 32, e.fly ? 32 : 34, -e.dir);
     g.globalAlpha = 1;
     if (!preview) {
       const y = e.y - (e.fly ? 28 : 25);
@@ -88,7 +91,21 @@ function draw(g, art, s, preview = false) {
   if (s.immune > 0 && Math.floor(s.immune * 12) % 2) g.globalAlpha = 0.55;
   if (m || p.action === 'Idle') {
     const id = m?.cell ?? Math.floor(s.time * 12) % 16;
-    sprite(g, art.combat, id, 192, 160, p.x + p.dir * art.times[id][1], p.y, 96, 122, p.dir);
+    if (m?.sight && m.f >= 6 && m.f <= 29)
+      sprite(
+        g,
+        art.bow,
+        m.sight.row * 24 + m.f - 6,
+        96,
+        96,
+        p.x + p.dir * m.root,
+        p.y,
+        44,
+        76,
+        p.dir,
+        24
+      );
+    else sprite(g, art.combat, id, 192, 160, p.x + p.dir * art.times[id][1], p.y, 96, 122, p.dir);
   } else hero(g, art, p, p.x, p.y, false);
   g.globalAlpha = 1;
   for (const a of s.shots) {
