@@ -13,7 +13,10 @@ async function image(path, signal) {
 export async function load({ signal }) {
   const [neve, bank, track, fx] = await Promise.all([
     image('neve.webp', signal),
-    Promise.all([image('sprites.webp', signal), fetch(url('atlas.json'), { signal }).then((r) => r.json())]),
+    Promise.all([
+      image('sprites.webp?v=060c', signal),
+      fetch(url('atlas.json?v=060c'), { signal }).then((r) => r.json()),
+    ]),
     fetch(url('tema.mp3'), { signal }).then((r) => r.arrayBuffer()),
     fetch(url('efeitos.mp3'), { signal }).then((r) => r.arrayBuffer()),
   ]);
