@@ -12,7 +12,8 @@ export const clips = {
   ui: [6.54, 0.29],
   ok: [7.13, 0.48],
 };
-let ctx,
+let theme,
+  ctx,
   buffer,
   bed,
   music,
@@ -24,8 +25,7 @@ const level = (k) => config[k] * (k === 'music' && ducked ? 0.35 : 1);
 const sources = new Set();
 const bus = {};
 function sync() {
-  if (ctx)
-    for (const k of Object.keys(bus)) bus[k].gain.setTargetAtTime(level(k), ctx.currentTime, 0.04);
+  if (ctx) for (const k of Object.keys(bus)) bus[k].gain.setTargetAtTime(level(k), ctx.currentTime, 0.04);
 }
 function ambient() {
   if (!buffer || bed) return;
@@ -70,7 +70,7 @@ export const audio = {
         .catch((e) => console.warn(e.message));
     }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
-    if (music.paused) music.play().catch(() => {});
+    if (!theme && music.paused) music.play().catch(() => {});
   },
   play(key, volume = 1, rate = 1, bank) {
     const data = bank?.buffer ?? buffer,
@@ -86,6 +86,21 @@ export const audio = {
     src.onended = () => sources.delete(src);
     sources.add(src);
     src.start(0, t, d);
+  },
+  theme(buffer) {
+    theme?.stop();
+    theme = null;
+    if (!ctx) return;
+    if (!buffer) {
+      music.play().catch(() => {});
+      return;
+    }
+    music.pause();
+    theme = ctx.createBufferSource();
+    theme.buffer = buffer;
+    theme.loop = true;
+    theme.connect(bus.music);
+    theme.start();
   },
   stop() {
     for (const s of sources) s.stop();

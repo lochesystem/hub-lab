@@ -8,6 +8,16 @@ O Hub Lab reúne protótipos jogáveis da Twin Tails. Abra **Experimentos**, esc
 
 ![Tela inicial do Hub Lab com Junco no monitor](docs/images/hub.webp)
 
+## EXP-004 · Vigília · Nara e o Cervo
+
+[**Jogar Vigília**](https://lochesystem.github.io/hub-lab/?experiment=vigilia) · [**Ensaio de iai**](https://lochesystem.github.io/hub-lab/?experiment=vigilia&ensaio=iai)
+
+[Critérios de pixel art e movimento](docs/pixel-art.md)
+
+[Guia de combate e validação](docs/vigilia.md) · [Visor de poses](experiments/vigilia/visor.html)
+
+Leia o ritmo da galhada e apare todos os golpes para revidar. Selecione Vigília no catálogo ou use `?experiment=vigilia`.
+
 ## EXP-003 · Iara · Caçada
 
 [**Jogar a Caçada**](https://lochesystem.github.io/hub-lab/?experiment=cacada) · [**Comandos e estudo**](docs/iara/cacada.md)

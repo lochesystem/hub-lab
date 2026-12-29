@@ -1,5 +1,10 @@
 # Histórico do Hub Lab
 
+## 0.6.0 · 29 de dezembro de 2026
+
+- Vigília inclui batalha em turnos, defesa em tempo real, treino, visor de poses e trilha própria.
+- O Hub aceita trilha por sessão, retorno de seleção pelo teclado e notificação de pausa ao módulo.
+
 ## 0.5.1 · 28 de dezembro de 2026
 
 - O combo de adagas da Iara segue o ritmo da Tesoura do Junco e aceita dois toques antecipados, inclusive durante o impacto.

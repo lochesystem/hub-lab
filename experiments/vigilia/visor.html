@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vigília • Oficina de poses</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #111320;
+      color: #fff3d5;
+      font:
+        16px system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1040px;
+      margin: auto;
+      padding: 18px;
+    }
+    header,
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+    }
+    h1 {
+      font: 600 28px Georgia;
+      margin: 8px 0;
+    }
+    small,
+    a {
+      color: #86e4dd;
+    }
+    label {
+      display: grid;
+      gap: 3px;
+      font-size: 12px;
+      color: #c5cae6;
+    }
+    button,
+    a,
+    select {
+      cursor: pointer;
+      padding: 10px 14px;
+      border-radius: 5px;
+      background: #22253b;
+      border: 1px solid #494c67;
+      color: #fff2dc;
+      font: 600 14px system-ui;
+    }
+    button:hover,
+    button.on {
+      background: #23475d;
+      border-color: #86e4dd;
+      color: #92ffe2;
+    }
+    figure {
+      margin: 15px 0;
+      background: #343450;
+      border: 1px solid #575975;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      min-height: 225px;
+    }
+    canvas {
+      image-rendering: pixelated;
+      max-width: 100%;
+      height: auto;
+    }
+    #strip {
+      display: flex;
+      overflow: auto;
+      gap: 4px;
+      margin: 15px 0;
+    }
+    #strip button {
+      padding: 2px;
+      flex: 0 0 86px;
+      font-size: 12px;
+    }
+    input {
+      min-width: 110px;
+      flex: 1;
+      accent-color: #7ffbce;
+    }
+    output {
+      font: bold 14px monospace;
+      color: #89f5d0;
+    }
+    p {
+      line-height: 1.6;
+      color: #b5bdd8;
+      font-size: 14px;
+    }
+    a {
+      text-decoration: none;
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <small>TWIN TAILS　/　EXP-004</small>
+        <h1>Vigília · Oficina de poses</h1>
+      </div>
+      <a href="../../?experiment=vigilia">Jogar ↗</a>
+    </header>
+    <div class="bar">
+      <label>Combatente<select id="hero"></select></label><label>Animação<select id="act"></select></label
+      ><label
+        >Ampliação<select id="zoom">
+          <option>1</option>
+          <option>2</option>
+          <option selected>4</option>
+          <option>6</option>
+        </select></label
+      ><label
+        >Velocidade<select id="speed">
+          <option value="1">Normal</option>
+          <option value=".5">½</option>
+          <option value=".25">¼</option>
+        </select></label
+      ><button id="bg">Fundo</button><button id="onion">Pose anterior</button
+      ><button id="axis">Pivô</button>
+    </div>
+    <figure><canvas id="pose" width="192" height="128"></canvas></figure>
+    <div class="bar">
+      <button id="prev">‹</button><button id="play">Pausa</button><button id="next">›</button
+      ><input type="range" min="0" value="0" id="slider" /><output id="count"></output
+      ><button id="save">Exportar PNG</button>
+    </div>
+    <div id="strip"></div>
+    <p>
+      Use as setas para avançar um desenho por vez e Espaço para pausar. A velocidade é de estudo. Na
+      batalha, a duração de cada pose acompanha o contato, a passada ou o tempo de defesa. A folha exportada
+      tem oito colunas de 96 × 72 px para as heroínas ou 192 × 128 px para as criaturas e fundo transparente.
+    </p>
+  </main>
+  <script type="module" src="./visor.js"></script>
+</html>

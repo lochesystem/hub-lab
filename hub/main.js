@@ -93,7 +93,7 @@ function frame(inner) {
     hints() +
     '</div><div>' +
     (page === 'home'
-      ? '<span class="ver">HUB LAB &nbsp; / &nbsp; v0.5.1</span>'
+      ? '<span class="ver">HUB LAB &nbsp; / &nbsp; v0.6.0</span>'
       : '<button id="back">‹ Voltar</button>') +
     '</div></div>'
   );
@@ -230,10 +230,10 @@ function build() {
   if (page === 'about')
     return sheet(
       'Sobre o laboratório',
-      'TWIN TAILS  /  0.5.1',
+      'TWIN TAILS  /  0.6.0',
       cols(
         '<div style="margin:38px 0">' + logo() + '</div><p>' + about + '</p>',
-        '<div class="eyebrow">EXPERIMENTOS</div><h2>Junco e Iara</h2><p>Treine com Junco, atravesse o cais com Iara ou enfrente a Caçada. Use Trocar experimento no catálogo.</p><div class="inset note">A pausa permite reiniciar ou voltar ao Hub.</div>' +
+        '<div class="eyebrow">EXPERIMENTOS</div><h2>Do cais à neve</h2><p>Treine com Junco, acompanhe Iara ou enfrente o cervo em Vigília. Use Trocar experimento no catálogo.</p><div class="inset note">A pausa permite reiniciar ou voltar ao Hub.</div>' +
           list([button('Voltar', back, 'back')])
       )
     );
@@ -443,6 +443,7 @@ function select(n, sound = true) {
 }
 function show(next, n = 0) {
   page = next;
+  game?.setPaused?.(next !== 'play');
   input.consume();
   input.capture = null;
   rows = [];
@@ -594,7 +595,7 @@ function beginSession() {
   history.replaceState(
     null,
     '',
-    location.pathname + '?experiment=' + manifest.id + (ctx.debug ? '&debug=1' : '')
+    location.pathname + '?experiment=' + manifest.id + (game.b?.rehearsal ? '&ensaio=iai' : '') + (ctx.debug ? '&debug=1' : '')
   );
   if (ctx.debug) toast('Depuração ativa');
 }
@@ -761,7 +762,7 @@ function tickFrame(ms) {
   if (page === 'play') {
     const I = input.tick(),
       shortcut = screens?.shortcut?.(I);
-    if (I.press('pause') || I.press('back')) pause();
+    if (I.press('pause') || (I.press('back') && !game.handlesBack)) pause();
     else if (shortcut) {
       pause();
       show(...shortcut);

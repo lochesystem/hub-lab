@@ -15,4 +15,9 @@ export const catalog = [
     manifest: new URL('../experiments/cacada/manifest.json', import.meta.url),
     import: () => import('../experiments/cacada/main.js'),
   },
+  {
+    id: 'vigilia',
+    manifest: new URL('../experiments/vigilia/manifest.json', import.meta.url),
+    import: () => import('../experiments/vigilia/main.js'),
+  },
 ];
