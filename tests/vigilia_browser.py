@@ -11,7 +11,7 @@ url=f'http://127.0.0.1:{server.server_port}/?experiment=vigilia&debug=1'
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH') or shutil.which('google-chrome'))
     errors=[]
-    for w,h,touch in [(960,540,False),(844,390,True),(390,844,True),(640,360,True)]:
+    for w,h,touch,rival,hp in [(*size,'cervo',760) for size in [(960,540,False),(844,390,True),(390,844,True),(640,360,True)]]+[(844,390,True,'coelho',220),(960,540,False,'macaco',340)]:
         p=b.new_page(has_touch=touch,viewport={'width':w,'height':h})
         p.set_default_timeout(6000)
         p.on('pageerror',lambda e:errors.append(str(e)))
@@ -20,7 +20,7 @@ with sync_playwright() as pw:
             p.add_init_script("""window.pad={id:'GameSir virtual',connected:true,mapping:'standard',axes:[0,0,0,0],
                 buttons:Array.from({length:17},()=>({pressed:false,value:0}))}
             Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]})""")
-        p.goto(url)
+        p.goto(url+'&rival='+rival)
         ev=p.evaluate
         p.wait_for_function("window.lab?.page==='play' && lab.game.b.phase==='intro'")
         def wait(phase):
@@ -39,6 +39,11 @@ with sync_playwright() as pw:
         p.wait_for_timeout(90)
         tap(430,18) if touch else btn(0)
         wait('menu')
+        tap(395,51) if touch else btn(4)
+        wait('rivals')
+        tap(60,240) if touch else btn(1)
+        wait('menu')
+        assert ev('lab.game.b.rival.id')==rival
         if touch:
             tap(115,216);wait('target')
             assert ev('lab.game.b.move')==1
@@ -55,14 +60,14 @@ with sync_playwright() as pw:
             btn(1);wait('menu');btn(0);btn(15);btn(0)
         wait('attack')
         wait('enemy')
-        assert ev('lab.game.b.life[3]')==728
-        p.wait_for_function('lab.game.b.t>948')
+        assert ev('lab.game.b.life[3]')==hp-32
+        p.wait_for_function('lab.game.b.t>lab.game.b.plan.beats[0]-100')
         tap(399,234) if touch else btn(5)
         p.wait_for_function("lab.game.b.stats.parry===1")
         wait('attack')
         assert ev('lab.game.b.counter')
         p.wait_for_function('lab.game.b.cutIndex===3')
-        assert ev('lab.game.b.life[3]')==682
+        assert ev('lab.game.b.life[3]')==hp-78
         wait('menu')
         if touch:
             tap(393,19);wait('setup')
@@ -75,7 +80,7 @@ with sync_playwright() as pw:
         p.get_by_text('Retornar ao Hub',exact=True).click()
         p.wait_for_function("lab.page==='home'")
         assert ev("!lab.game && !location.search")
-        print('OK',w,h,'touch' if touch else 'GameSir virtual')
+        print('OK',rival,w,h,'touch' if touch else 'GameSir virtual')
         p.close()
     b.close()
     assert not errors,errors

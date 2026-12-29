@@ -100,7 +100,7 @@ function tween(rows, f) {
   return a.slice(1).map((v, i) => v + (b[i + 1] - v) * p);
 }
 // A half-open scanline keeps the one-pixel edges opaque.
-function pen(ctx, X, Y) {
+export function pen(ctx, X, Y) {
   function dot(c, x, y, w = 1, h = 1) {
     ctx.fillStyle = c;
     ctx.fillRect(X + R(x), Y + R(y), w, h);

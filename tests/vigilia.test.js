@@ -161,7 +161,7 @@ test('Vigília • dimensões e contagens das folhas', () => {
       for (let [x, y, w, h] of entry[k]) assert.ok(w > 0 && h > 0 && x + w <= 2048 && y + h <= 4096);
     }
   });
-  assert.equal(count, 536);
+  assert.equal(count, 1016);
 });
 test('Vigília • Fio de sal após aparo preserva marca e PA, sem bônus de ritmo', () => {
   for (const move of [0, 1, 2, 3]) {
@@ -239,3 +239,47 @@ test('Cervo • cascos no chão em guarda e galhada dentro da área de jogo', ()
     }
   }
 });
+
+test('Rivais • voltar conserva o duelo e trocar reinicia os dois lados', () => {
+  const b = new Battle(undefined, true);
+  b.input('ok');
+  b.life[3] = 51;
+  b.life[0] = 25;
+  for (const [id, pv] of [
+    ['coelho', 220],
+    ['macaco', 340],
+    ['cervo', 760],
+  ]) {
+    const before = b.life.slice();
+    for (const key of ['rivals', 'next', 'back', 'rivals', 'ok']) b.input(key);
+    assert.deepEqual(b.life, before);
+    for (const key of ['rivals', 'next', 'ok']) b.input(key);
+    assert.equal(b.phase, 'intro');
+    assert.deepEqual([b.rival.id, b.life[0], b.life[3]], [id, 148, pv]);
+    b.input('ok');
+  }
+});
+for (const id of ['coelho', 'macaco'])
+  test(id + ' • cada contato tem pose de impacto e permite aparo até Fio de sal', () => {
+    for (let i = 0; i < 4; i++) {
+      const b = new Battle(undefined, true, id);
+      b.input('ok');
+      b.turn = 3;
+      b.enemy(3, i);
+      for (const t of b.plan.beats) {
+        b.t = t;
+        const { k, u } = pose(b, 3);
+        assert.ok(['golpe', 'tecnica', 'especial'].includes(k));
+        assert.equal(Math.floor(clips[k] * u), clips[k] / 2);
+      }
+      b.t = 0;
+      for (let n = 0; n < 500 && b.phase === 'enemy'; n++) {
+        if (b.plan.beats[b.beat] - b.t <= 80 && !b.attempt) b.input('parry');
+        b.tick(10);
+      }
+      assert.equal(b.stats.parry, b.plan.beats.length);
+      assert.equal(b.counter, true);
+      settle(b);
+      assert.deepEqual([b.life[0], b.life[3]], [148, b.rival.hp - 46]);
+    }
+  });

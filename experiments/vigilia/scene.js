@@ -1,7 +1,7 @@
 import { path, lens, veil, echoes, wake } from './mare.js';
 import { attackScore, sample, attackClip } from './cortes.js';
 import { sprite, roster } from './art.js';
-import { hp, names, patterns } from './battle.js';
+import { hp, names, rivals } from './battle.js';
 const { round: R, abs, sin, cos, min, max, floor, PI } = Math;
 const clamp = (t) => max(0, min(1, t)),
   ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t)),
@@ -29,7 +29,7 @@ const stagPatterns = [
 ];
 // Impact always lands on the middle cel. Adjacent strikes share the recovery
 // interval so even the closest pair can finish without losing a contact.
-function stagAttack(b, x, y) {
+function rivalAttack(b, x, y) {
   const beats = b.plan.beats,
     t = b.t,
     last = beats.at(-1);
@@ -38,7 +38,7 @@ function stagAttack(b, x, y) {
     recover = b.chain ? 193 : 355;
   const landing = clamp((t - last - recover) / (end - recover));
   const approach = clamp((t - 65) / 365);
-  const distance = home[b.target][0] - x - 96;
+  const distance = home[b.target][0] - x - b.rival.reach;
   const ground = x + distance * approach;
   if (t >= last + recover) {
     const air = sin(PI * landing);
@@ -50,12 +50,23 @@ function stagAttack(b, x, y) {
     const before = min(650, index ? (at - beats[index - 1]) * 0.58 : at - 430);
     const after = index === beats.length - 1 ? recover : min(355, (beats[index + 1] - at) * 0.42);
     if (dt >= -before) {
-      const k = stagPatterns[b.pattern][index];
+      const k =
+        b.rival.sprite === 3
+          ? stagPatterns[b.pattern][index]
+          : [['golpe'], ['golpe', 'tecnica'], ['especial', 'golpe'], ['tecnica', 'golpe', 'especial']][
+              b.pattern
+            ][index];
       const u = dt < 0 ? 0.5 * (1 + dt / before) : 0.5 + 0.5 * clamp(dt / after);
       return { x: R(ground), y, k, u };
     }
   }
-  if (approach > 0 && approach < 1) return { x: R(ground), y, k: 'correr', u: approach };
+  if (approach > 0 && approach < 1)
+    return {
+      x: R(ground),
+      y: y - R((b.rival.sprite === 4 ? 13 : b.rival.sprite === 5 ? 5 : 0) * sin(PI * approach)),
+      k: 'correr',
+      u: approach,
+    };
   return { x: R(ground), y, k: 'guarda', u: (t / 1720) % 1 };
 }
 export function pose(b, i) {
@@ -96,7 +107,9 @@ export function pose(b, i) {
           k: 'voltar',
           u: clamp((t - 2820) / 600),
         };
-      const dist = b.support ? 0 : x - home[j][0] - 100;
+      const dist = b.support
+        ? 0
+        : x - home[j][0] - (b.rival.sprite === 4 ? 82 : b.rival.sprite === 5 ? 88 : 100);
       const prep = special ? 750 : b.move === 1 && !b.counter ? 40 : 0;
       const near = special ? 1000 : b.support ? 545 : attackScore(b)[0][0];
       const retreat = special ? 1950 : b.length - 580;
@@ -129,7 +142,7 @@ export function pose(b, i) {
       at = beats[b.beat] ?? Infinity,
       delta = at - t,
       last = t - b.last;
-    if (i === 3 && b.actor === 3 && b.duel) return stagAttack(b, x, y);
+    if (i === 3 && b.actor === 3 && b.duel) return rivalAttack(b, x, y);
     if (i === b.actor) {
       let [X, Y] = home[b.target],
         d = i === 5 ? 9 : X - x - (i === 3 ? 91 : 36);
@@ -379,7 +392,9 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
       );
       if (near < 66) g.globalAlpha = clamp((near - 20) / 46);
     }
-    let w = i === 3 ? (k === 'voltar' ? 42 - (166 - y) * 0.55 : 48) : 16;
+    const actor = i === 3 ? b.rival.sprite : i;
+    let w =
+      actor === 4 ? 24 : actor === 5 ? 29 : i === 3 ? (k === 'voltar' ? 42 - (166 - y) * 0.55 : 48) : 16;
     g.globalAlpha *= active && i !== a && i !== j ? 1 - reduced * (special ? 1 : 0.63) : 1;
     if (special && i === 0) {
       echoes(g, assets.bank, t);
@@ -397,23 +412,23 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
     }
     if (!b.life[i]) g.globalAlpha = i >= 3 ? 1 - u : 0.64;
     if (i < 3) {
-      const cells = assets.bank[1][i][k];
+      const cells = assets.bank[1][actor][k];
       let { front, rear } = cells[min(cells.length - 1, floor(clamp(u) * cells.length))][6];
       g.save();
       g.translate(R(x), R(y));
       g.scale(2, 2);
       for (let [foot, h] of [front, rear]) if (h === 0 && groundY === y) rect('#33213d77', foot - 4, 0, 7, 2);
-      sprite(g, assets.bank, i, k, u, 0, 0);
+      sprite(g, assets.bank, actor, k, u, 0, 0);
       g.restore();
     } else {
-      const cells = assets.bank[1][i][k];
+      const cells = assets.bank[1][actor][k];
       const marks = cells[min(cells.length - 1, floor(u * cells.length))][6];
       g.save();
       g.translate(R(x), R(y));
       g.scale(2, 2);
       for (const [foot, h] of [marks.front, marks.rear])
         if (h === 0 && groundY === y) rect('#33213d77', foot - 3, 0, 7, 1);
-      sprite(g, assets.bank, i, k, u, 0, 0);
+      sprite(g, assets.bank, actor, k, u, 0, 0);
       g.restore();
     }
     g.globalAlpha = 1;
@@ -432,7 +447,8 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
           2,
         );
       }
-    if (i === b.mark && b.life[i]) blossom(x - 16, y - 39, '#114877', teal);
+    if (i === b.mark && b.life[i])
+      blossom(x - (actor === 3 ? 16 : 34), y - (actor === 3 ? 39 : 49), '#114877', teal);
     if (i === b.cover || b.guard[i]) {
       diamond(x + 14, y - 26, dark, 5);
       diamond(x + 14, y - 26, teal);
@@ -445,7 +461,7 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
       tar = poses[j];
     if (d >= 0 && d < 300) {
       let f = 1 - d / 300;
-      const frames = assets.bank[1][a][p.k];
+      const frames = assets.bank[1][b.rival.sprite][p.k];
       const eye = frames[min(frames.length - 1, floor(p.u * frames.length))][6].eye;
       star(p.x + eye[0] * 2, p.y + eye[1] * 2, gold, 3 + R(7 * f));
       if (a === 5) {
@@ -524,6 +540,44 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
   const pad = device === 'pad',
     touch = device === 'touch';
   const ok = pad ? 'A' : touch ? 'Toque' : 'Enter';
+  if (phase === 'rivals') {
+    rect('#10132ee6', -dx, -dy, ww, hh);
+    label('Escolha seu rival', 240, 21, 17, cream);
+    label('Trocar de rival inicia outro duelo.', 240, 41, 10, '#b7c8da');
+    rivals.forEach((r, i) => {
+      const x = 16 + i * 151,
+        cx = x + 73,
+        active = b.choose === i;
+      box(x, 57, 146, 150, active ? teal : '#827f9c', active ? '#25465c' : '#20233e');
+      const tone = active ? teal : cream;
+      label(r.title, cx, 73, 11, tone);
+      label(r.hp + ' PV', cx, 88, 9, gold);
+      g.save();
+      g.translate(cx, 180);
+      g.scale(1.5, 1.5);
+      for (let j = -2; j <= 2; j++) rect('#0d1429', -24 + j * j, j, 48 - 2 * j * j, 1);
+      sprite(g, assets.bank, r.sprite, 'guarda', (time / 1720 + i * 0.21) % 1, 0, 0);
+      g.restore();
+      label(b.rival === r ? 'Em combate' : ['Galhada', 'Saltos rápidos', 'Bastão'][i], cx, 194, 10, tone);
+      if (active) {
+        diamond(cx, 57, teal, 5);
+        diamond(cx, 57, dark, 2);
+      }
+      area(x, 57, 146, 150, 'choose' + i);
+    });
+    button(16, 219, 95, 36, 'Voltar', 'back');
+    button(
+      117,
+      219,
+      347,
+      36,
+      (touch ? '' : ok + '   •   ') +
+        (rivals[b.choose] === b.rival ? 'Continuar duelo' : 'Enfrentar ' + rivals[b.choose].title),
+      'ok',
+      true,
+    );
+    return areas;
+  }
   if (intro) {
     let f = clamp(t / 300) * clamp((3000 - t) / 500);
     g.globalAlpha = f;
@@ -536,7 +590,7 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
       diamond(X + sign * 36, 217, gold, 2);
     }
     label('V I G Í L I A', 240, 207, 11, gold);
-    label('Nara e o Cervo', 240, 225, 20);
+    label('Nara e o ' + roster[b.rival.sprite], 240, 225, 20);
     g.globalAlpha = 1;
     button(392, 4, 82, 28, 'Pular  ›', 'ok');
     area(-dx, 0, ww, 270, 'ok');
@@ -573,7 +627,7 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
           'Defesa assistida   ' + (b.assist ? 'Sim' : 'Não'),
           'Ritmo automático   ' + (b.auto ? 'Sim' : 'Não'),
           'Câmera reduzida   ' + (b.still ? 'Sim' : 'Não'),
-          'Padrão   •   ' + patterns[b.drill ?? 1].name,
+          'Padrão   •   ' + b.rival.plans[b.drill ?? 1].name,
           'Treinar defesa',
           'Voltar à batalha',
         ];
@@ -585,6 +639,8 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
     rect(cream, 457, 12, 3, 11);
     rect(cream, 463, 12, 3, 11);
     if (menu) {
+      if (!b.rehearsal)
+        button(355, 37, 88, 29, (pad ? 'LB   ' : touch ? '' : 'Shift   ') + 'Rival', 'rivals');
       button(355, 3, 88, 29, (pad ? 'Y   ' : touch ? '' : 'Q   ') + 'Opções', 'settings');
     }
     if (menu || selecting) {
@@ -594,9 +650,9 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
       label('Nº ' + (1 + floor(b.turn / 6)), 155, 18, 9, gold, 'right');
       if (b.life[3]) {
         box(170, 4, 178, 28, '#c8aa89');
-        label('Cervo das Comportas', 178, 14, 9, cream, 'left');
-        label(b.life[3] + ' / ' + hp[3], 340, 14, 9, white, 'right');
-        meter(177, 21, 164, 6, b.life[3] / hp[3], red);
+        label(b.rival.title, 178, 14, 9, cream, 'left');
+        label(b.life[3] + ' / ' + b.rival.hp, 340, 14, 9, white, 'right');
+        meter(177, 21, 164, 6, b.life[3] / b.rival.hp, red);
       }
     }
   }
@@ -703,12 +759,12 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
       for (let i of b.targets()) {
         let [x, y] = home[i],
           h = i === 3 ? 79 : i >= 4 ? 36 : 56;
-        area(x - 25, y - h - 4, 50, h + 10, 'aim' + i);
+        area(x - 35, y - h - 4, 70, h + 10, 'aim' + i);
         if (i === j) {
           let Y = max(48, y - h - 19);
           box(x - 41, Y - 11, 82, 20, teal);
-          label((i === 3 ? 'Cervo' : names[i]) + '   ' + b.life[i] + ' PV', x, Y - 3, 9);
-          meter(x - 33, Y + 3, 66, 4, b.life[i] / hp[i], i < 3 ? teal : red);
+          label((i === 3 ? roster[b.rival.sprite] : names[i]) + '   ' + b.life[i] + ' PV', x, Y - 3, 9);
+          meter(x - 33, Y + 3, 66, 4, b.life[i] / (i === 3 ? b.rival.hp : hp[i]), i < 3 ? teal : red);
           diamond(x, Y + 14 + sin(time / 157) * 2, dark, 5);
           diamond(x, Y + 14 + sin(time / 157) * 2, teal);
         }

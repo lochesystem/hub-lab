@@ -1,7 +1,7 @@
 import { Battle } from './battle.js';
 import { draw, home } from './scene.js';
 export const controlHelp =
-  'Direcional para escolher. A confirma e marca o ritmo. B volta ou esquiva. RB apara. Y abre opções e treino. Teclado: setas, Enter, Backspace, K, J e Q. Start ou Esc pausa. Toque no comando e no alvo, depois confirme.';
+  'LB ou Shift troca de rival. Direcional para escolher. A confirma e marca o ritmo. B volta ou esquiva. RB apara. Y abre opções e treino. Teclado: setas, Enter, Backspace, K, J e Q. Start ou Esc pausa. Toque no comando e no alvo, depois confirme.';
 const url = (s) => new URL(s, import.meta.url);
 async function image(path, signal) {
   const img = new Image();
@@ -14,8 +14,8 @@ export async function load({ signal }) {
   const [neve, bank, track, fx] = await Promise.all([
     image('neve.webp', signal),
     Promise.all([
-      image('sprites.webp?v=060c', signal),
-      fetch(url('atlas.json?v=060c'), { signal }).then((r) => r.json()),
+      image('sprites.webp?v=070a', signal),
+      fetch(url('atlas.json?v=070a'), { signal }).then((r) => r.json()),
     ]),
     fetch(url('tema.mp3'), { signal }).then((r) => r.arrayBuffer()),
     fetch(url('efeitos.mp3'), { signal }).then((r) => r.arrayBuffer()),
@@ -78,6 +78,13 @@ export function create({ canvas, audio, input, pause, signal }, assets) {
     audio.play('cue', 0.95, 1, { buffer: bank, clips: { cue: [0, duration] } });
   }
   function event(type, i, n) {
+    if (type === 'rival') {
+      const url = new URL(location.href);
+      url.searchParams.set('rival', i);
+      history.replaceState(null, '', url);
+      sound('ok');
+      return;
+    }
     if (type === 'phase') {
       if (i === 'intro') fx = [];
       return;
@@ -86,6 +93,7 @@ export function create({ canvas, audio, input, pause, signal }, assets) {
       quit = true;
       return;
     }
+    if (type === 'cue' && b.rival.sprite !== 3) sound(b.rival.sprite === 4 ? 'snow' : 'swing', 0.32, 1.35);
     if (type === 'cue') {
       cue();
       return;
@@ -114,7 +122,7 @@ export function create({ canvas, audio, input, pause, signal }, assets) {
     if (type === 'special' || type === 'heal' || type === 'win')
       sound('crystal', 0.58, type === 'win' ? 1.1 : 1);
     if (type === 'hit' && b.move === 3 && !b.counter) sound('ice', 1.2);
-    if (type === 'death' && i === 3) sound('roar', 0.65, 0.8);
+    if (type === 'death' && i === 3 && b.rival.sprite === 3) sound('roar', 0.65, 0.8);
     const sounds = {
       hit: 'heavy',
       parry: 'parry',
@@ -177,8 +185,10 @@ export function create({ canvas, audio, input, pause, signal }, assets) {
     }[type];
     if (title) push(title, Math.max(60, y - 93), 12, c, 440);
   }
-  let b = new Battle(event, true);
-  b.rehearsal = new URLSearchParams(location.search).get('ensaio') === 'iai';
+  const query = new URLSearchParams(location.search);
+  const rehearsal = query.get('ensaio') === 'iai';
+  let b = new Battle(event, true, rehearsal ? 'cervo' : query.get('rival'));
+  b.rehearsal = rehearsal;
   const send = (key, offset = 0) => {
     if (paused || resume > 0) return;
     let n = Number(key.slice(-1));
@@ -262,7 +272,8 @@ export function create({ canvas, audio, input, pause, signal }, assets) {
       if (!theme && audio.context) {
         audio.theme(assets.theme);
         theme = true;
-        if (b.phase === 'intro') sound('roar', 0.66);
+        if (b.phase === 'intro')
+          sound(b.rival.sprite === 4 ? 'snow' : b.rival.sprite === 5 ? 'steel' : 'roar', 0.66);
       }
       if (resume > 0) {
         resume = Math.max(0, resume - dt * 1000);
@@ -285,7 +296,8 @@ export function create({ canvas, audio, input, pause, signal }, assets) {
         if (has('back', 'guard') && b.practice >= 0) send('exit');
         else if (has('aim', 'x')) send('parry');
         else if (has('dash', 'y')) send('dodge');
-      } else if (has('aim', 'y')) send('settings');
+      } else if (has('guard') && b.phase === 'menu') send('rivals');
+      else if (has('aim', 'y')) send('settings');
       else if (has('back', 'dash')) send('back');
       else if (has('confirm', 'jump')) send('ok');
       if (b.phase === 'attack' && b.t < b.impact - 155 && b.t + dt * 1000 >= b.impact - 155 && !b.support)

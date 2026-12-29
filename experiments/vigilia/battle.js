@@ -13,13 +13,57 @@ export const patterns = [
   { name: 'Salto de neve', beats: [1080] },
   { name: 'Estilhaço', beats: [1380] },
 ];
+// Opponents share battle slot 3, each with its own artwork, cues and timings.
+export const rivals = [
+  {
+    id: 'cervo',
+    sprite: 3,
+    title: names[3],
+    hp: hp[3],
+    single: 26,
+    multi: 18,
+    reach: 96,
+    plans: patterns.slice(0, 4),
+  },
+  {
+    id: 'coelho',
+    sprite: 4,
+    title: 'Coelho da Geada',
+    hp: 220,
+    single: 14,
+    multi: 10,
+    reach: 68,
+    plans: [
+      { name: 'Bote curto', beats: [930] },
+      { name: 'Patas gêmeas', beats: [940, 1480] },
+      { name: 'Salto de gelo', beats: [1280, 1910] },
+      { name: 'Geada súbita', beats: [910, 1430, 2160] },
+    ],
+  },
+  {
+    id: 'macaco',
+    sprite: 5,
+    title: 'Macaco de Âmbar',
+    hp: 340,
+    single: 19,
+    multi: 13,
+    reach: 79,
+    plans: [
+      { name: 'Ponta de ouro', beats: [1100] },
+      { name: 'Bastão em arco', beats: [1040, 1640] },
+      { name: 'Queda da brasa', beats: [1360, 2070] },
+      { name: 'Dança do bastão', beats: [1060, 1560, 2390] },
+    ],
+  },
+];
 export function judge(key, delta, assist = false) {
   const limit = assist ? 1.4 : 1;
   if (delta > 0 || delta < -(key === 'parry' ? 110 : 280) * limit) return 'miss';
   return key === 'parry' ? 'parry' : delta >= -110 * limit ? 'perfect' : 'dodge';
 }
 export class Battle {
-  constructor(emit = () => {}, duel = false) {
+  constructor(emit = () => {}, duel = false, opponent = 'cervo') {
+    this.rival = rivals.find((r) => duel && r.id === opponent) ?? rivals[0];
     this.duel = duel;
     this.emit = emit;
     this.assist = false;
@@ -31,6 +75,7 @@ export class Battle {
   reset() {
     this.time = 0;
     this.life = hp.map((v, i) => (!this.duel || i === 0 || i === 3 ? v : 0));
+    this.life[3] = this.rival.hp;
     this.pa = [2, 2, 2];
     this.flower = this.duel ? 2 : 0;
     this.mark = -1;
@@ -125,7 +170,7 @@ export class Battle {
       this.target = 3;
       this.move = 3;
       this.flower = 6;
-      this.life[3] = hp[3];
+      this.life[3] = this.rival.hp;
       this.change('menu');
       return;
     }
@@ -143,7 +188,7 @@ export class Battle {
             ? this.duel
               ? 0
               : 1
-            : this.life[3] <= hp[3] / 2 && this.stag % 2 === 0
+            : this.life[3] <= this.rival.hp / 2 && this.stag % 2 === 0
               ? 3
               : [0, 2, 1][this.stag % 3]
           : i;
@@ -159,7 +204,7 @@ export class Battle {
   enemy(i, p) {
     this.actor = i;
     this.pattern = p;
-    this.plan = patterns[p];
+    this.plan = this.duel && i === 3 ? this.rival.plans[p] : patterns[p];
     this.beat = 0;
     this.attempt = null;
     this.chain = true;
@@ -207,6 +252,27 @@ export class Battle {
         this.qte[j] = Math.abs(this.t + offset - [605, 1020][j]) <= 100;
         this.emit(this.qte[j] ? 'ok' : 'missQ');
       }
+      return;
+    }
+    if (phase === 'rivals') {
+      if (key === 'back') this.change('menu');
+      if (key === 'next' || key === 'prev') {
+        this.choose = (this.choose + (key === 'next' ? 1 : rivals.length - 1)) % rivals.length;
+        this.emit('ui');
+      }
+      if (key === 'ok') {
+        if (this.rival === rivals[this.choose]) this.change('menu');
+        else {
+          this.rival = rivals[this.choose];
+          this.reset();
+          this.emit('rival', this.rival.id);
+        }
+      }
+      return;
+    }
+    if (phase === 'menu' && key === 'rivals' && this.duel && !this.rehearsal) {
+      this.choose = rivals.indexOf(this.rival);
+      this.change('rivals');
       return;
     }
     if (phase === 'setup') {
@@ -388,7 +454,15 @@ export class Battle {
       if (this.practice < 0)
         this.hurt(
           j,
-          Math.ceil((this.plan.beats.length > 1 ? 18 : power[this.actor]) * (this.guard[j] ? 0.5 : 1)),
+          Math.ceil(
+            (this.duel
+              ? this.plan.beats.length > 1
+                ? this.rival.multi
+                : this.rival.single
+              : this.plan.beats.length > 1
+                ? 18
+                : power[this.actor]) * (this.guard[j] ? 0.5 : 1),
+          ),
         );
     } else if (r === 'parry') {
       this.charge(j);

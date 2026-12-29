@@ -103,7 +103,7 @@ function refresh() {
   play(true);
 }
 function change() {
-  index = +el('hero').value ? 3 : 0;
+  index = [0, 3, 4, 5][+el('hero').value];
   options('act', actions(index));
   refresh();
 }
@@ -149,11 +149,12 @@ window.onkeydown = (e) => {
   else return;
   e.preventDefault();
 };
-options('hero', [roster[0], roster[3]]);
-if (new URLSearchParams(location.search).get('ator') === 'cervo') el('hero').value = '1';
+options('hero', [roster[0], ...roster.slice(3)]);
+const actor = new URLSearchParams(location.search).get('ator');
+el('hero').value = String(Math.max(0, ['nara', 'cervo', 'coelho', 'macaco'].indexOf(actor)));
 change();
 function loop(now) {
-  let step = (index === 3 ? stagTimes : durations)[k] / clips[k] / +el('speed').value;
+  let step = (index >= 3 ? stagTimes : durations)[k] / clips[k] / +el('speed').value;
   if (playing && now >= last + step) {
     let n = Math.floor((now - last) / step);
     frame += n;

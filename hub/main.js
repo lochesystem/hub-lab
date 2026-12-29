@@ -233,7 +233,7 @@ function build() {
       'TWIN TAILS  /  0.6.0',
       cols(
         '<div style="margin:38px 0">' + logo() + '</div><p>' + about + '</p>',
-        '<div class="eyebrow">EXPERIMENTOS</div><h2>Do cais à neve</h2><p>Treine com Junco, acompanhe Iara ou enfrente o cervo em Vigília. Use Trocar experimento no catálogo.</p><div class="inset note">A pausa permite reiniciar ou voltar ao Hub.</div>' +
+        '<div class="eyebrow">EXPERIMENTOS</div><h2>Do cais à neve</h2><p>Treine com Junco, acompanhe Iara ou escolha um rival em Vigília. Use Trocar experimento no catálogo.</p><div class="inset note">A pausa permite reiniciar ou voltar ao Hub.</div>' +
           list([button('Voltar', back, 'back')])
       )
     );
@@ -595,7 +595,7 @@ function beginSession() {
   history.replaceState(
     null,
     '',
-    location.pathname + '?experiment=' + manifest.id + (game.b?.rehearsal ? '&ensaio=iai' : '') + (ctx.debug ? '&debug=1' : '')
+    location.pathname + '?experiment=' + manifest.id + (game.b?.rehearsal ? '&ensaio=iai' : '') + (game.b?.rival?.sprite > 3 ? '&rival='+game.b.rival.id : '') + (ctx.debug ? '&debug=1' : '')
   );
   if (ctx.debug) toast('Depuração ativa');
 }
