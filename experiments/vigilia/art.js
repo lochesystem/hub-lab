@@ -1,3 +1,4 @@
+import { stag } from './cervo.js';
 import { mini } from './mini.js';
 // Pixel rasterizer. Every contour is resolved at native resolution.
 // Coordinates relative to the ground anchor. No canvas scaling or rotating limbs.
@@ -19,7 +20,7 @@ export function actions(i) {
   if (i !== 0 && i !== 3) return [];
   return i < 3
     ? Object.keys(clips).filter((k) => i === 0 || (k !== 'especial' && k !== 'voltar'))
-    : ['guarda', 'correr', 'golpe', 'dano', 'queda', ...(i === 3 ? ['tecnica', 'especial'] : [])];
+    : ['guarda', 'correr', 'voltar', 'golpe', 'dano', 'queda', ...(i === 3 ? ['tecnica', 'especial'] : [])];
 }
 const { sin, cos, PI, round: rd, abs, min, max, hypot } = Math,
   tau = 2 * PI;
@@ -117,6 +118,7 @@ export function paint(ctx, i, k, f, X = 0, Y = 0) {
   g = ctx;
   ox = X + 96;
   oy = Y + 116;
+  if (i === 3) return stag(ctx, k, f, clips[k], ox, oy);
   const t = f / (clips[k] - (k === 'guarda' || k === 'correr' ? 0 : 0.5));
   return i < 3 ? mini(g, i, k, f, clips[k], ox, oy) : beast(i, k, t);
 }
@@ -210,116 +212,6 @@ function beast(i, k, t) {
     gem(x - 3, y + 9);
     return { tip: [x + 15, y] };
   }
-  let x = rd(thrust * 10),
-    y = rd(-34 + C * 1.5 + (running ? -abs(S) * 6 : 0) + thrust * 5 + (fall ? t * 19 : 0));
-  let nx = rd(x + 22 + thrust * 10),
-    ny = rd(y - 19 + S * 2 + thrust * 16 + q * 4);
-  const fur = ramp('262044 363060 485593 70a0bb');
-  // Cloud tail and armored legs.
-  for (let j = 0; j < 3; j++) ribbon(j == 1 ? gold : fur, x - 44, y - 16 + j * 5, 26, b + j * 0.5, 4, 12, 1);
-  for (let j = 0; j < 4; j++) {
-    let far = j % 2,
-      front = j > 1,
-      s = (far ? 1 : -1) * (front ? 1 : -1);
-    let f = (front ? 12 : -19) + (far ? -7 : 6) + rd(running ? S * s * 13 : thrust * (front ? 10 : -5));
-    let m = (front ? 10 : -17) + x + far * 4,
-      z = -4 - rd(running ? max(0, s * C) * 12 : front && far ? max(0, S) * 4 : 0);
-    let X = rd((m + f) * 0.5) + (front ? 2 : -7),
-      Y = rd((y + z) * 0.5);
-    limb(fur, m, y + 1, X, Y, 7);
-    limb(far ? fur : steel, X, Y, f, z, 4);
-    px(ink, f - 3, z, 8, 5);
-    px(fur[1], f - 2, z, 6, 3);
-    px(gold[2], f - 2, z - 2, 5, 2);
-  }
-  oval(ink, x - 3, y, 28, 15);
-  oval(fur[1], x - 3, y - 1, 27, 14);
-  oval(fur[2], x - 6, y - 5, 23, 9);
-  oval(fur[2], x - 19, y, 10, 10);
-  for (let j = 0; j < 6; j++) {
-    let X = x - 24 + j * 4,
-      Y = y - 6 + (j % 2) * 4;
-    px(fur[3], X, Y, 2, 2);
-    px(ice, X, Y);
-  }
-  // Layered winter mantle.
-  for (let j = 0; j < 6; j++) {
-    let X = x + j * 4 + 1,
-      Y = y - 6 + j * 2 + sin(b + j * 0.6) * 2;
-    poly(ink, X - 8, Y - 14, X + 6, Y - 12, X + 2, Y + 12, X - 6, Y + 17);
-    poly(snow[1], X - 7, Y - 13, X + 5, Y - 12, X + 1, Y + 11, X - 5, Y + 14);
-    poly(snow[3], X - 6, Y - 13, X + 4, Y - 9, X - 4, Y + 10);
-  }
-  limb(fur, x + 13, y - 6, nx - 3, ny + 3, 12);
-  ribbon(cloth[2], nx - 36, ny - 6, 34, b, 4, 12, 1);
-  line(cherry, nx - 12, ny + 5, nx + 4, ny + 11, 5);
-  line(gold[2], nx - 12, ny + 6, nx + 4, ny + 12);
-  gem(nx + 2, ny + 14);
-  let a =
-    thrust * (k === 'tecnica' ? 1.12 : 1.04) +
-    0.08 * S +
-    (fall ? 0.48 * t : 0) +
-    (k === 'especial' ? -0.26 * sin(t * PI) : 0);
-  function at(u, v) {
-    return [nx + u * cos(a) - v * sin(a), ny + u * sin(a) + v * cos(a)];
-  }
-  for (let j of [1, -1]) {
-    let z = j === 1 ? 9 : -6;
-    let branches = [
-      [z, -7, z - 3, -21],
-      [z - 3, -21, z - 19, -30],
-      [z - 19, -30, z - 20, -42],
-      [z - 14, -27, z - 28, -26],
-      [z - 28, -26, z - 34, -33],
-      [z - 2, -19, z + 5, -29],
-      [z + 5, -29, z + 4, -36],
-    ];
-    for (let d of [5, 3, 1])
-      branches.forEach(([u, v, U, V], n) =>
-        line(
-          d === 5 ? ink : d === 3 ? gold[1] : gold[3],
-          ...at(u, v),
-          ...at(U, V),
-          max(1, d - (n > 1 ? 2 : 0)),
-        ),
-      );
-    for (let [u, v] of [
-      [z - 20, -39],
-      [z - 28, -27],
-      [z + 4, -32],
-    ]) {
-      let [X, Y] = at(u, v);
-      oval(cherry, X, Y, 4, 3);
-      oval(rose, X + 1, Y - 2, 3, 2);
-      px(gold[3], X, Y, 2, 2);
-      px(white, X - 2, Y - 2, 2);
-    }
-  }
-  poly(ink, ...at(-6, -7), ...at(-23, -14), ...at(-17, -4), ...at(-5, 0));
-  line(rose, ...at(-18, -10), ...at(-8, -5), 3);
-  oval(ink, nx, ny, 13, 13);
-  oval(fur[1], nx, ny, 12, 12);
-  function mask(col, w) {
-    poly(
-      col,
-      ...at(-9 + w, -12 + w),
-      ...at(9 - w, -12 + w),
-      ...at(17 - w, 5),
-      ...at(14 - w, 12 - w),
-      ...at(6, 13 - w),
-      ...at(-6 + w, 5),
-    );
-  }
-  mask(ink, 0);
-  mask(steel[2], 1);
-  mask(white, 3);
-  line(gold[2], ...at(-6, -10), ...at(6, -4), 2);
-  line(ink, ...at(-4, -3), ...at(6, 0), 4);
-  line(mint, ...at(-2, -2), ...at(3, -1), 2);
-  line(ink, ...at(11, 8), ...at(16, 6), 3);
-  line(steel[1], ...at(0, 6), ...at(3, 2));
-  gem(...at(5, -8), rose);
-  return { tip: at(5, -32) };
 }
 export function sheet(i, k) {
   const c = document.createElement('canvas');

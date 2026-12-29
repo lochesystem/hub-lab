@@ -21,15 +21,52 @@ const iceBlue = '#66cfff',
   teal = '#77fff1',
   red = '#ff8877',
   white = '#fffdf6';
+const stagPatterns = [
+  ['golpe'],
+  ['tecnica', 'golpe', 'especial'],
+  ['especial', 'tecnica'],
+  ['golpe', 'tecnica', 'especial', 'golpe'],
+];
+// Impact always lands on the middle cel. Adjacent strikes share the recovery
+// interval so even the closest pair can finish without losing a contact.
+function stagAttack(b, x, y) {
+  const beats = b.plan.beats,
+    t = b.t,
+    last = beats.at(-1);
+  const index = beats.findIndex((at, i) => t <= at + min(355, ((beats[i + 1] ?? Infinity) - at) * 0.42));
+  const end = b.chain ? 380 : 820,
+    recover = b.chain ? 193 : 355;
+  const landing = clamp((t - last - recover) / (end - recover));
+  const approach = clamp((t - 65) / 365);
+  const distance = home[b.target][0] - x - 96;
+  const ground = x + distance * approach;
+  if (t >= last + recover) {
+    const air = sin(PI * landing);
+    return { x: R(ground - distance * ease(landing)), y: y - R(19 * air), k: 'voltar', u: landing };
+  }
+  if (index >= 0) {
+    const at = beats[index],
+      dt = t - at;
+    const before = min(650, index ? (at - beats[index - 1]) * 0.58 : at - 430);
+    const after = index === beats.length - 1 ? recover : min(355, (beats[index + 1] - at) * 0.42);
+    if (dt >= -before) {
+      const k = stagPatterns[b.pattern][index];
+      const u = dt < 0 ? 0.5 * (1 + dt / before) : 0.5 + 0.5 * clamp(dt / after);
+      return { x: R(ground), y, k, u };
+    }
+  }
+  if (approach > 0 && approach < 1) return { x: R(ground), y, k: 'correr', u: approach };
+  return { x: R(ground), y, k: 'guarda', u: (t / 1720) % 1 };
+}
 export function pose(b, i) {
   let [x, y] = home[i],
     k = 'guarda',
-    u = (b.time / [1670, 1930, 2090, 1950, 1390, 1510][i] + i * 0.36) % 1;
+    u = (b.time / [1670, 1930, 2090, 1720, 1390, 1510][i] + i * 0.36) % 1;
   const t = b.t;
   if (!b.life[i]) return { x, y, k: 'queda', u: clamp((b.time - b.death[i]) / 610) };
   if (b.phase === 'intro' && i === 3 && t < 1100) {
     k = 'golpe';
-    u = 0.53 + 0.47 * ease(t / 1100);
+    u = 0.64 + 0.36 * ease(t / 1100);
   }
   if (b.phase === 'intro' && i < 3) {
     let d = clamp((t - 460 - i * 280) / 1040);
@@ -92,6 +129,7 @@ export function pose(b, i) {
       at = beats[b.beat] ?? Infinity,
       delta = at - t,
       last = t - b.last;
+    if (i === 3 && b.actor === 3 && b.duel) return stagAttack(b, x, y);
     if (i === b.actor) {
       let [X, Y] = home[b.target],
         d = i === 5 ? 9 : X - x - (i === 3 ? 91 : 36);
@@ -269,9 +307,9 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
   if (!b.still) {
     if (enemy && a !== 5) {
       let e = ease(t / 360) * ease((b.plan.beats.at(-1) + (b.chain ? 380 : 820) - t) / 310);
-      zoom += 0.17 * e;
+      zoom += 0.12 * e;
       focus += e * 52;
-      fy += e * (home[j][1] - 159) * 0.37;
+      fy -= e * 12;
     }
     if (intro) {
       zoom = 1 + 0.26 * (1 - ease(t / 2950));
@@ -341,13 +379,13 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
       );
       if (near < 66) g.globalAlpha = clamp((near - 20) / 46);
     }
-    let w = i === 3 ? 34 : 16;
+    let w = i === 3 ? (k === 'voltar' ? 42 - (166 - y) * 0.55 : 48) : 16;
     g.globalAlpha *= active && i !== a && i !== j ? 1 - reduced * (special ? 1 : 0.63) : 1;
     if (special && i === 0) {
       echoes(g, assets.bank, t);
       g.globalAlpha = poses[0].alpha ?? 1;
     }
-    const groundY = special && i === 0 ? 166 : y;
+    const groundY = (special && i === 0) || i === 3 ? 166 : y;
     for (let m = -4; m <= 4; m++) rect('#46446547', x - w + m * m * 0.6, groundY + m, 2 * w - m * m * 1.2, 1);
     if ((menu || selecting) && i === a) {
       for (let n = 0; n < 56; n++) {
@@ -367,20 +405,34 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
       for (let [foot, h] of [front, rear]) if (h === 0 && groundY === y) rect('#33213d77', foot - 4, 0, 7, 2);
       sprite(g, assets.bank, i, k, u, 0, 0);
       g.restore();
-    } else sprite(g, assets.bank, i, k, u, x, y);
+    } else {
+      const cells = assets.bank[1][i][k];
+      const marks = cells[min(cells.length - 1, floor(u * cells.length))][6];
+      g.save();
+      g.translate(R(x), R(y));
+      g.scale(2, 2);
+      for (const [foot, h] of [marks.front, marks.rear])
+        if (h === 0 && groundY === y) rect('#33213d77', foot - 3, 0, 7, 1);
+      sprite(g, assets.bank, i, k, u, 0, 0);
+      g.restore();
+    }
     g.globalAlpha = 1;
-    if (k === 'correr' || k === 'esquiva' || (k === 'voltar' && u > 0.16 && u < 0.84))
+    if (
+      k === 'correr' ||
+      k === 'esquiva' ||
+      (k === 'voltar' && (i === 3 ? u < 0.13 || u > 0.87 : u > 0.16 && u < 0.84))
+    )
       for (let n = 0; n < 9; n++) {
         let f = (time / 330 + n * 0.16) % 1;
         rect(
           n % 2 ? '#b6cdee' : white,
-          x + (i < 3 && k !== 'voltar' ? 1 : -1) * (8 + f * 21),
-          y - 1 - sin(f * PI) * ((n * 19) % 12),
+          x + (i < 3 && k !== 'voltar' ? 1 : -1) * ((i === 3 ? 39 : 8) + f * 21),
+          groundY - 1 - sin(f * PI) * ((n * 19) % 12),
           4 - f * 3,
           2,
         );
       }
-    if (i === b.mark && b.life[i]) blossom(x + 16, y - 35, '#114877', teal);
+    if (i === b.mark && b.life[i]) blossom(x - 16, y - 39, '#114877', teal);
     if (i === b.cover || b.guard[i]) {
       diamond(x + 14, y - 26, dark, 5);
       diamond(x + 14, y - 26, teal);
@@ -393,7 +445,9 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
       tar = poses[j];
     if (d >= 0 && d < 300) {
       let f = 1 - d / 300;
-      star(p.x + (a === 3 ? 32 : 6), p.y - (a === 3 ? 59 : 27), gold, 3 + R(7 * f));
+      const frames = assets.bank[1][a][p.k];
+      const eye = frames[min(frames.length - 1, floor(p.u * frames.length))][6].eye;
+      star(p.x + eye[0] * 2, p.y + eye[1] * 2, gold, 3 + R(7 * f));
       if (a === 5) {
         for (let n = 9; n >= 0; n--) {
           let r = clamp(f - 0.013 * n),
@@ -613,7 +667,13 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
     }
     if ((special && t < 950) || b.counter || b.support)
       label(
-        special ? 'Linha de Maré' : b.counter ? (b.duel ? 'Contra-ataque • Fio de sal' : 'Contra-ataque') : b.options[b.move],
+        special
+          ? 'Linha de Maré'
+          : b.counter
+            ? b.duel
+              ? 'Contra-ataque • Fio de sal'
+              : 'Contra-ataque'
+            : b.options[b.move],
         special ? 104 : 240,
         29,
         15,

@@ -11,6 +11,16 @@ let frame = 0,
   selected = 0,
   ghost = false,
   axis = false;
+const stagTimes = {
+  guarda: 1720,
+  correr: 365,
+  voltar: 465,
+  golpe: 975,
+  tecnica: 820,
+  especial: 1005,
+  dano: 380,
+  queda: 610,
+};
 const durations = {
   guarda: 1780,
   correr: 310,
@@ -140,9 +150,10 @@ window.onkeydown = (e) => {
   e.preventDefault();
 };
 options('hero', [roster[0], roster[3]]);
+if (new URLSearchParams(location.search).get('ator') === 'cervo') el('hero').value = '1';
 change();
 function loop(now) {
-  let step = durations[k] / clips[k] / +el('speed').value;
+  let step = (index === 3 ? stagTimes : durations)[k] / clips[k] / +el('speed').value;
   if (playing && now >= last + step) {
     let n = Math.floor((now - last) / step);
     frame += n;

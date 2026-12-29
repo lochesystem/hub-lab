@@ -161,7 +161,7 @@ test('Vigília • dimensões e contagens das folhas', () => {
       for (let [x, y, w, h] of entry[k]) assert.ok(w > 0 && h > 0 && x + w <= 2048 && y + h <= 4096);
     }
   });
-  assert.equal(count, 512);
+  assert.equal(count, 536);
 });
 test('Vigília • Fio de sal após aparo preserva marca e PA, sem bônus de ritmo', () => {
   for (const move of [0, 1, 2, 3]) {
@@ -180,17 +180,62 @@ test('Vigília • Fio de sal após aparo preserva marca e PA, sem bônus de rit
     b.tick(50);
     b.tick(422);
     assert.equal(b.counter, true);
-    for (const [ms, frame] of [[450, 8], [620, 18], [810, 29]]) {
+    for (const [ms, frame] of [
+      [450, 8],
+      [620, 18],
+      [810, 29],
+    ]) {
       b.tick(ms - b.t + b.hitstop);
       const p = pose(b, 0);
       assert.equal(p.k, 'tecnica');
       assert.equal(Math.round(p.u * 48), frame);
       assert.equal(pose(b, 3).k, 'dano');
     }
-    assert.deepEqual(hits, [[3, 12], [3, 14], [3, 20]]);
+    assert.deepEqual(hits, [
+      [3, 12],
+      [3, 14],
+      [3, 20],
+    ]);
     assert.equal(b.pa[0], 1);
     assert.equal(b.mark, 3);
     b.tick(1300 - b.t + b.hitstop);
     assert.equal(pose(b, 0).k, 'voltar');
+  }
+});
+
+test('Cervo • cada contato coincide com a pose central e termina em recuo', () => {
+  for (const [pattern, sequence] of [
+    ['golpe'],
+    ['tecnica', 'golpe', 'especial'],
+    ['especial', 'tecnica'],
+    ['golpe', 'tecnica', 'especial', 'golpe'],
+  ].entries()) {
+    const b = new Battle(undefined, true);
+    b.enemy(3, pattern);
+    for (const [i, t] of b.plan.beats.entries()) {
+      for (const dt of [-1, 0, 1]) {
+        b.t = t + dt;
+        const { k, u } = pose(b, 3);
+        assert.equal(k, sequence[i]);
+        assert.equal(Math.floor(clips[k] * u), clips[k] / 2 - (dt < 0 ? 1 : 0));
+      }
+    }
+    for (const chain of [true, false]) {
+      b.chain = chain;
+      b.t = b.plan.beats.at(-1) + (chain ? 380 : 820);
+      const p = pose(b, 3);
+      assert.deepEqual([p.k, p.x, p.y], ['voltar', 121, 166]);
+    }
+  }
+});
+test('Cervo • cascos no chão em guarda e galhada dentro da área de jogo', () => {
+  const stag = JSON.parse(readFileSync(new URL('../experiments/vigilia/atlas.json', import.meta.url)))[3];
+  for (const [key, frames] of Object.entries(stag)) {
+    for (const [, , w, h, x, y, marks] of frames) {
+      assert.ok(x >= -48 && x + w <= (key === 'especial' ? 60 : 56) && y >= -61 && y + h <= 0, key);
+      if (key === 'guarda') assert.equal(marks.rear[1], 0);
+      for (const p of [marks.nose, marks.tip, marks.front, marks.rear, marks.eye])
+        assert.ok(p.every(Number.isFinite));
+    }
   }
 });

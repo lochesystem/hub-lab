@@ -3,10 +3,10 @@
   "code": "EXP-004",
   "name": "Vigília",
   "subtitle": "Nara e o Cervo",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "status": "Jogável",
   "genre": "JRPG por turnos",
   "inputs": ["Controle", "Toque", "Teclado"],
   "tech": "Pixel art",
-  "description": "Enfrente o Cervo das Comportas com Nara. Leia os golpes do cervo e apare a série inteira para contra-atacar."
+  "description": "Enfrente o Cervo das Comportas com Nara. Leia a galhada e apare a série inteira para contra-atacar."
 }
