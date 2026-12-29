@@ -94,7 +94,13 @@ export const scores = {
   ],
 };
 export function attackClip(b) {
-  return b.counter ? 'contra' : b.move === 3 ? 'especial' : b.move === 1 ? 'tecnica' : 'golpe';
+  if (b.counter) return b.duel ? 'tecnica' : 'contra';
+  return b.move === 3 ? 'especial' : b.move === 1 ? 'tecnica' : 'golpe';
+}
+// Keep the fast parry approach, then play Fio de sal at its normal cadence.
+const riposte = scores.tecnica.map(([ms, frame]) => [ms - scores.tecnica[0][0] + 300, frame]);
+export function attackScore(b) {
+  return b.counter && b.duel ? riposte : scores[attackClip(b)];
 }
 export function sample(rows, t) {
   let j = 1;

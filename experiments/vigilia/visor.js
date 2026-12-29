@@ -70,6 +70,7 @@ function seek(f) {
 }
 function refresh() {
   k = actions(index)[+el('act').value];
+  if (index === 0 && k === 'contra') k = 'tecnica';
   canvas.width = index < 3 ? 96 : W;
   canvas.height = index < 3 ? 72 : H;
   el('zoom').onchange();

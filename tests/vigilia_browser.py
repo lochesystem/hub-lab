@@ -61,6 +61,8 @@ with sync_playwright() as pw:
         p.wait_for_function("lab.game.b.stats.parry===1")
         wait('attack')
         assert ev('lab.game.b.counter')
+        p.wait_for_function('lab.game.b.cutIndex===3')
+        assert ev('lab.game.b.life[3]')==682
         wait('menu')
         if touch:
             tap(393,19);wait('setup')

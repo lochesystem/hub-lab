@@ -3,7 +3,7 @@
   "code": "EXP-004",
   "name": "Vigília",
   "subtitle": "Nara e o Cervo",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "status": "Jogável",
   "genre": "JRPG por turnos",
   "inputs": ["Controle", "Toque", "Teclado"],

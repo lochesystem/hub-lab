@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { pose } from '../experiments/vigilia/scene.js';
 import { Battle, judge, hp } from '../experiments/vigilia/battle.js';
 import { actions, clips } from '../experiments/vigilia/art.js';
 import { readFileSync } from 'node:fs';
@@ -161,4 +162,35 @@ test('Vigília • dimensões e contagens das folhas', () => {
     }
   });
   assert.equal(count, 512);
+});
+test('Vigília • Fio de sal após aparo preserva marca e PA, sem bônus de ritmo', () => {
+  for (const move of [0, 1, 2, 3]) {
+    const hits = [];
+    const b = new Battle((type, i, n) => {
+      if (type === 'number') hits.push([i, n]);
+    }, true);
+    b.input('ok');
+    b.move = move;
+    b.mark = 3;
+    b.pa[0] = 0;
+    b.qte = [true, true];
+    b.enemy(3, 0);
+    b.tick(1000);
+    b.input('parry');
+    b.tick(50);
+    b.tick(422);
+    assert.equal(b.counter, true);
+    for (const [ms, frame] of [[450, 8], [620, 18], [810, 29]]) {
+      b.tick(ms - b.t + b.hitstop);
+      const p = pose(b, 0);
+      assert.equal(p.k, 'tecnica');
+      assert.equal(Math.round(p.u * 48), frame);
+      assert.equal(pose(b, 3).k, 'dano');
+    }
+    assert.deepEqual(hits, [[3, 12], [3, 14], [3, 20]]);
+    assert.equal(b.pa[0], 1);
+    assert.equal(b.mark, 3);
+    b.tick(1300 - b.t + b.hitstop);
+    assert.equal(pose(b, 0).k, 'voltar');
+  }
 });

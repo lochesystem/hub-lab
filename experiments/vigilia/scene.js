@@ -1,5 +1,5 @@
 import { path, lens, veil, echoes, wake } from './mare.js';
-import { scores, sample, attackClip } from './cortes.js';
+import { attackScore, sample, attackClip } from './cortes.js';
 import { sprite, roster } from './art.js';
 import { hp, names, patterns } from './battle.js';
 const { round: R, abs, sin, cos, min, max, floor, PI } = Math;
@@ -45,7 +45,7 @@ export function pose(b, i) {
       special = !b.counter && b.move === 3 && !b.support;
     const lastBeat = b.support
       ? b.impact
-      : scores[attackClip(b)]
+      : attackScore(b)
           .slice(1, -1)
           .filter(([ms]) => ms <= t)
           .at(-1)?.[0];
@@ -61,7 +61,7 @@ export function pose(b, i) {
         };
       const dist = b.support ? 0 : x - home[j][0] - 100;
       const prep = special ? 750 : b.move === 1 && !b.counter ? 40 : 0;
-      const near = special ? 1000 : b.counter ? 300 : b.move === 1 ? 580 : 545;
+      const near = special ? 1000 : b.support ? 545 : attackScore(b)[0][0];
       const retreat = special ? 1950 : b.length - 580;
       const going = clamp((t - prep) / (near - prep));
       const returning = clamp((t - retreat) / (special ? 625 : 560));
@@ -76,16 +76,9 @@ export function pose(b, i) {
         k = 'correr';
         u = going;
       } else {
-        k = b.counter
-          ? 'contra'
-          : special
-            ? 'especial'
-            : b.move === 1
-              ? 'tecnica'
-              : b.move === 2
-                ? 'aparo'
-                : 'golpe';
-        u = b.support ? clamp(t / b.length) : clamp(sample(scores[k], t) / scores[k].at(-1)[1]);
+        k = b.support ? ['golpe', 'tecnica', 'aparo', 'golpe'][b.move] : attackClip(b);
+        const score = attackScore(b);
+        u = b.support ? clamp(t / b.length) : clamp(sample(score, t) / score.at(-1)[1]);
       }
     }
     if (i === j && gap >= 0 && gap < 380 && !b.support) {
@@ -423,7 +416,7 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
     }
   }
   if (attack && !b.support) {
-    const sequence = scores[attackClip(b)].slice(1, -1);
+    const sequence = attackScore(b).slice(1, -1);
     const gap = t - sequence.at(-1)[0],
       P = poses[victim];
     if (special && gap > 0 && gap < 790)
@@ -583,8 +576,8 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
     label(names[j] + '   ' + b.life[j] + ' / ' + hp[j] + ' PV', 240, 242, 10, teal);
     meter(174, 249, 132, 4, b.life[j] / hp[j], teal);
   } else if (attack) {
-    if (!b.support && b.cutIndex && scores[attackClip(b)].length > 3) {
-      const beat = scores[attackClip(b)][b.cutIndex];
+    if (!b.support && b.cutIndex && attackScore(b).length > 3) {
+      const beat = attackScore(b)[b.cutIndex];
       if (beat && t - beat[0] < 460) {
         box(376, 49, 90, 26, gold, '#16172fec');
         label(b.cutIndex + ' ×', 395, 62, 13, gold);
@@ -620,7 +613,7 @@ export function draw(canvas, assets, b, fx, device = 'keyboard', preview = false
     }
     if ((special && t < 950) || b.counter || b.support)
       label(
-        special ? 'Linha de Maré' : b.counter ? 'Contra-ataque' : b.options[b.move],
+        special ? 'Linha de Maré' : b.counter ? (b.duel ? 'Contra-ataque • Fio de sal' : 'Contra-ataque') : b.options[b.move],
         special ? 104 : 240,
         29,
         15,

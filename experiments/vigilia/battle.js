@@ -1,4 +1,4 @@
-import { scores, attackClip } from './cortes.js';
+import { attackScore, attackClip } from './cortes.js';
 // All times are relative to the currently playing action, in simulation milliseconds.
 export const names = ['Nara', 'Brina', 'Seli', 'Cervo das Comportas', 'Pingo', 'Fagulha'];
 export const arts = ['Fio de sal', 'Baluarte', 'Alento'];
@@ -86,6 +86,9 @@ export class Battle {
     if (this.move === 1 && this.actor === 2) return [0, 1, 2];
     if (this.move === 1 && this.actor === 1) return this.ally;
     return this.foes;
+  }
+  get counterDamage() {
+    return power[this.target] + 14;
   }
   get damage() {
     if (this.move === 3) return 168;
@@ -302,7 +305,7 @@ export class Battle {
   // Pay the base damage in slices. The last hit settles rounding and rhythm bonuses.
   cuts() {
     const k = attackClip(this),
-      beats = scores[k].slice(1, -1);
+      beats = attackScore(this).slice(1, -1);
     if (k === 'especial') {
       const cues = [345, 555, 949, 1350, 2030, 2400];
       while (this.mareCue < cues.length && this.t >= cues[this.mareCue]) this.emit('mare', 0, this.mareCue++);
@@ -321,14 +324,14 @@ export class Battle {
       }
       if (this.practice >= 0) {
         this.emit('hit', 3);
-        this.applied = true;
-        break;
+        this.applied = last;
+        continue;
       }
       if (last) {
         this.applied = true;
         this.strike();
       } else {
-        const n = Math.round(this.damage * parts[j]);
+        const n = Math.round((this.counter ? this.counterDamage : this.damage) * parts[j]);
         this.partial += n;
         this.hurt(3, n);
         this.emit('slice', 3, j);
@@ -361,7 +364,7 @@ export class Battle {
       return;
     }
     let n = this.counter
-      ? power[i] + 14
+      ? this.counterDamage
       : Math.round(this.damage * (1 + 0.15 * this.qte.filter(Boolean).length));
     if (!this.counter) {
       if (!this.move) {
@@ -419,8 +422,9 @@ export class Battle {
           this.counter = true;
           this.support = false;
           this.applied = false;
-          this.impact = 580;
-          this.length = this.duel ? 1450 : 1210;
+          const score = attackScore(this);
+          this.impact = score.at(-2)[0];
+          this.length = this.duel ? score.at(-1)[0] + 580 : 1210;
           this.change('attack');
           this.emit('counter', this.target);
         } else this.next();
