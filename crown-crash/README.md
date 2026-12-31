@@ -10,3 +10,9 @@ Pilote o Nomad ou o Titan. Destrua caixas, barreiras e barris. Os alvos voltam a
 - PC. WASD, Shift, Espaço, C, Q, R e Esc. Arraste para girar a câmera.
 
 Protótipo local em Three.js e JoltPhysics.js. Modelos do Blender com materiais metálicos e texturas WebP. Peças soltas são visuais. O modo de disputa online pela coroa ainda não faz parte desta versão.
+
+## 0.2.0 · Arena ao vivo
+
+A metralhadora é permanente. Atire com RB, F, clique esquerdo, TIRO ou o botão de aperto direito do Touch. A caixa azul substitui a carga especial por três mísseis ou quatro minas. Dispare com LB, E, clique direito, o botão do item ou o aperto esquerdo do Touch. Os mísseis perseguem o rival se ele estiver à frente. As minas ficam atrás do veículo.
+
+Os dois telões mostram a mesma câmera aérea, sem interface. No modo tela, pressione G ou Drone para gravar sem áudio, depois Parar e Salvar vídeo. O arquivo é gerado localmente pelo navegador, sem usar câmera ou microfone. O botão depende de MediaRecorder e captureStream. Guarde o vídeo antes de fazer outra gravação.
