@@ -28,3 +28,7 @@ As cabines compartilham a estrutura e têm acabamentos próprios. O painel mostr
 Nomad com 1.390 kg e Titan com 3.200 kg. O colisor do Titan desce até a altura do para-choque do buggy. A suspensão, a inércia, o centro de massa e o controle de rolagem reduzem os impulsos e giros nas batidas. O nitro empurra um pouco menos e os saltos têm queda mais rápida.
 
 No modo tela, o botão Drone ou a tecla G ativa a renderização em 1280 × 720 em dispositivos com ponteiro grosso (como celulares) e 1920 × 1080 nos demais. A meta é 30 fps, com 7,5 e 14 Mb/s respectivamente. A taxa efetiva depende do navegador e do desempenho. A gravação continua sem áudio. Fora da gravação, os telões voltam à resolução econômica.
+
+## 0.2.7 · Materiais e luz da arena
+
+Modelos do Blender com mapas PBR, novas sombras de contato, iluminação de ambiente do deserto e qualidade dinâmica. Use F3 ou abra [o jogo com medidor](https://lochesystem.github.io/hub-lab/crown-crash/?v=027&stats) em tela. Consulte a [auditoria de renderização](RENDER.md) para as medições e os limites dos testes.
