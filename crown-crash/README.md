@@ -32,3 +32,7 @@ No modo tela, o botão Drone ou a tecla G ativa a renderização em 1280 × 720 
 ## 0.2.7 · Materiais e luz da arena
 
 Modelos do Blender com mapas PBR, novas sombras de contato, iluminação de ambiente do deserto e qualidade dinâmica. Use F3 ou abra [o jogo com medidor](https://lochesystem.github.io/hub-lab/crown-crash/?v=027&stats) em tela. Consulte a [auditoria de renderização](RENDER.md) para as medições e os limites dos testes.
+
+## 0.2.8 · Cânion da Ferrugem
+
+480 m de diâmetro. O domo hexagonal fica alaranjado ao se aproximar, com aviso de distância no cockpit e na tela. O primeiro contato destrói o veículo, que retorna após dois segundos. Há seis rampas com corredor de pouso, 28 caixas de armas, 17 formações de arenito e oito depósitos de combustível. O modo atual continua sendo o laboratório com rival local. Veja o [plano de carros e fases](GARAGEM.md).
