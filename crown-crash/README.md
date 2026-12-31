@@ -22,3 +22,9 @@ Os dois telões mostram a mesma câmera aérea, sem interface. No modo tela, pre
 Entre sentado e centralize com X. Aproxime uma ou duas mãos do aro. A pulseira acende em âmbar quando você pode pegar o volante. Mantenha o botão lateral do Touch pressionado para prender a luva e gire o controle em torno do centro do volante. A pulseira fica verde. Solte para trocar a posição da mão. Soltar as duas devolve a direção ao analógico. Com o GameSir, as mãos acompanham o volante automaticamente.
 
 As cabines compartilham a estrutura e têm acabamentos próprios. O painel mostra velocidade, marcha, rotação, arma, nitro e integridade. Em baixa velocidade, a suspensão e os limites de subida e rotação reduzem os saltos em impactos. O nitro precisa de duas rodas apoiadas.
+
+## 0.2.6 · Estabilidade e gravação
+
+Nomad com 1.390 kg e Titan com 3.200 kg. O colisor do Titan desce até a altura do para-choque do buggy. A suspensão, a inércia, o centro de massa e o controle de rolagem reduzem os impulsos e giros nas batidas. O nitro empurra um pouco menos e os saltos têm queda mais rápida.
+
+No modo tela, o botão Drone ou a tecla G ativa a renderização em 1280 × 720 em dispositivos com ponteiro grosso (como celulares) e 1920 × 1080 nos demais. A meta é 30 fps, com 7,5 e 14 Mb/s respectivamente. A taxa efetiva depende do navegador e do desempenho. A gravação continua sem áudio. Fora da gravação, os telões voltam à resolução econômica.
