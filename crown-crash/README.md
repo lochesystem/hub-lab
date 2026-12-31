@@ -13,6 +13,12 @@ Protótipo local em Three.js e JoltPhysics.js. Modelos do Blender com materiais 
 
 ## 0.2.0 · Arena ao vivo
 
-A metralhadora é permanente. Atire com RB, F, clique esquerdo, TIRO ou o botão de aperto direito do Touch. A caixa azul substitui a carga especial por três mísseis ou quatro minas. Dispare com LB, E, clique direito, o botão do item ou o aperto esquerdo do Touch. Os mísseis perseguem o rival se ele estiver à frente. As minas ficam atrás do veículo.
+A metralhadora é permanente. Atire com RB, F, clique esquerdo, TIRO ou o clique no analógico direito do Touch. A caixa azul substitui a carga especial por três mísseis ou quatro minas. Dispare com LB, E, clique direito, o botão do item ou o clique no analógico esquerdo do Touch. Os mísseis perseguem o rival se ele estiver à frente. As minas ficam atrás do veículo.
 
 Os dois telões mostram a mesma câmera aérea, sem interface. No modo tela, pressione G ou Drone para gravar sem áudio, depois Parar e Salvar vídeo. O arquivo é gerado localmente pelo navegador, sem usar câmera ou microfone. O botão depende de MediaRecorder e captureStream. Guarde o vídeo antes de fazer outra gravação.
+
+## 0.2.2 · Piloto e volante
+
+Entre sentado e centralize com X. Aproxime uma ou duas mãos do aro. A pulseira acende em âmbar quando você pode pegar o volante. Mantenha o botão lateral do Touch pressionado para prender a luva e gire o controle em torno do centro do volante. A pulseira fica verde. Solte para trocar a posição da mão. Soltar as duas devolve a direção ao analógico. Com o GameSir, as mãos acompanham o volante automaticamente.
+
+As cabines compartilham a estrutura e têm acabamentos próprios. O painel mostra velocidade, marcha, rotação, arma, nitro e integridade. Em baixa velocidade, a suspensão e os limites de subida e rotação reduzem os saltos em impactos. O nitro precisa de duas rodas apoiadas.
