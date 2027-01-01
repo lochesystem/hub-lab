@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sprites de luta Twin Tails"
+  short_description: "Desenhe e anime lutadores pixel art para o Pocket Mayhem"
+  default_prompt: "Use $sprites-luta-twin-tails para criar um lutador e testar os golpes no Pocket Mayhem."
