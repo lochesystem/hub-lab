@@ -1,0 +1,12 @@
+{
+  "id": "pocket-mayhem",
+  "code": "EXP-005",
+  "name": "Pocket Mayhem",
+  "subtitle": "Junco, Aventureiro e Faísca",
+  "version": "0.1.0",
+  "status": "Jogável",
+  "genre": "Luta de plataforma",
+  "inputs": ["Controle", "Toque", "Teclado"],
+  "tech": "Pixel art",
+  "description": "Escolha entre seis lutadores e lance os rivais para fora da arena. Jogue um duelo, enfrente duas CPUs ou assista ao trio em ação."
+}

@@ -534,7 +534,7 @@ async function openExperiment(i, direct = false) {
     if (
       m.id !== item.id ||
       !Array.isArray(m.inputs) ||
-      typeof source.create !== 'function' ||
+      (typeof source.create !== 'function' && typeof source.launch !== 'function') ||
       typeof source.cover !== 'function'
     )
       throw Error('Registro de experimento inválido');
@@ -556,6 +556,7 @@ function failExperiment(error) {
 }
 function launch() {
   try {
+    if (mod.launch) return mod.launch();
     beginSession();
   } catch (error) {
     failExperiment(error);

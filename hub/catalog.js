@@ -20,4 +20,9 @@ export const catalog = [
     manifest: new URL('../experiments/vigilia/manifest.json', import.meta.url),
     import: () => import('../experiments/vigilia/main.js'),
   },
+  {
+    id: 'pocket-mayhem',
+    manifest: new URL('../experiments/pocket-mayhem/manifest.json', import.meta.url),
+    import: () => import('../experiments/pocket-mayhem/main.js'),
+  },
 ];
