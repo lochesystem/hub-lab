@@ -3,7 +3,7 @@
   "code": "EXP-006",
   "name": "Fundição 07",
   "subtitle": "Treino de precisão · Tela e VR",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "Jogável",
   "genre": "Tiro em primeira pessoa",
   "inputs": ["VR", "Mouse", "Teclado", "Toque"],

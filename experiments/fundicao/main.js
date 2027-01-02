@@ -1,7 +1,8 @@
 export const controlHelp =
   'WASD move, Shift corre e o mouse mira. Clique para atirar e segure o botão direito para aproximar. ' +
   'R recarrega, I inspeciona a pistola e Esc pausa. No celular, arraste para mirar e use os botões na tela. ' +
-  'No Quest, use o gatilho direito para atirar, A para recarregar e X para pausar. Na pausa, B sai do VR.';
+  'Quest • Y calibra a altura. Pegue a pistola com o grip direito, destrave com B e atire com o gatilho. ' +
+  'A ejeta. Segure o grip na cintura esquerda e encaixe pela base. Se esvaziar, puxe o ferrolho ou aperte A. X pausa.';
 
 export async function load({ signal }) {
   const image = new Image();

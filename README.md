@@ -8,6 +8,20 @@ O Hub Lab reúne protótipos jogáveis da Twin Tails. Abra **Experimentos**, esc
 
 ![Tela inicial do Hub Lab com Junco no monitor](docs/images/hub.webp)
 
+## EXP-006 · Fundição 07 · Tela e VR
+
+[**Abrir o galpão**](https://lochesystem.github.io/hub-lab/experiments/fundicao/?v=120)
+
+No navegador do Quest, escolha **Entrar em VR** com os dois controles ligados. O jogo posiciona os olhos a 1,65 m da referência de chão. Fique na postura em que pretende jogar e pressione Y para calibrar novamente. No balcão ou na pausa, mova o analógico direito para cima ou para baixo em passos de 2 cm. O navegador guarda essa altura. Depois de calibrar, inclinar ou abaixar a cabeça continua funcionando.
+
+- **Começar** — aproxime a mão direita da empunhadura até o círculo ficar verde e aperte o grip lateral. A pistola fica na sua mão mesmo quando você solta o grip. Use B para destravar e o gatilho direito para disparar. O tempo só começa no primeiro disparo.
+- **Recarregar** — aperte A para ejetar. Segure o grip esquerdo ou o gatilho esquerdo junto à cintura esquerda. Leve o carregador à base da empunhadura até sentir o encaixe. Se soltar antes, há outro na cintura.
+- **Depois do último tiro** — com o novo carregador encaixado, segure o grip esquerdo junto à parte superior da pistola, puxe para trás e solte. A também libera o ferrolho nessa situação. Se trocou antes do último disparo, a pistola continua pronta.
+- **Mirar e andar** — o grip esquerdo junto à pistola dá apoio. Clique no analógico direito para alternar o laser. O analógico direito gira em passos de 30° e o esquerdo move o jogador. Pressione o esquerdo para correr.
+- **Pausa** — X abre a pausa. Use X ou o gatilho direito para continuar, A para retornar ao balcão ou B para sair do VR.
+
+Na tela, a tecla R e o botão de recarga do celular mantêm a animação automática.
+
 ## EXP-004 · Vigília · Nara e o Cervo
 
 [**Jogar Vigília**](https://lochesystem.github.io/hub-lab/?experiment=vigilia) · [**Ensaio de iai**](https://lochesystem.github.io/hub-lab/?experiment=vigilia&ensaio=iai)
