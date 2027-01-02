@@ -25,4 +25,9 @@ export const catalog = [
     manifest: new URL('../experiments/pocket-mayhem/manifest.json', import.meta.url),
     import: () => import('../experiments/pocket-mayhem/main.js'),
   },
+  {
+    id: "fundicao",
+    manifest: new URL("../experiments/fundicao/manifest.json", import.meta.url),
+    import: () => import("../experiments/fundicao/main.js"),
+  },
 ];
