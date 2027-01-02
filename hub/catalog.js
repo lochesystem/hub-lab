@@ -27,7 +27,7 @@ export const catalog = [
   },
   {
     id: "fundicao",
-    manifest: new URL("../experiments/fundicao/manifest.json?v=140", import.meta.url),
-    import: () => import("../experiments/fundicao/main.js?v=140"),
+    manifest: new URL("../experiments/fundicao/manifest.json?v=150", import.meta.url),
+    import: () => import("../experiments/fundicao/main.js?v=150"),
   },
 ];

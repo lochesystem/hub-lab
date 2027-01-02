@@ -10,11 +10,15 @@ O Hub Lab reúne protótipos jogáveis da Twin Tails. Abra **Experimentos**, esc
 
 ## EXP-006 · Fundição 07 · Tela e VR
 
-[**Abrir o galpão**](https://lochesystem.github.io/hub-lab/experiments/fundicao/?v=140)
+[**Abrir o galpão**](https://lochesystem.github.io/hub-lab/experiments/fundicao/?v=150)
+
+[**Enfrentar o Operário 07**](https://lochesystem.github.io/hub-lab/experiments/fundicao/?zumbi=1&v=150)
+
+Selecione **Zumbi** antes de entrar em VR ou jogar na tela. O encontro começa ao pegar a pistola no Quest ou ao iniciar na tela. O operário persegue você e contorna as mesas. Cada toque custa até 50 pontos. Ele pode se levantar após uma queda. Após a derrota, outro surge em um dos pontos do galpão. Não há limite de tempo. Para retornar ao treino com alvos no Quest, saia do VR pela pausa e escolha o modo no menu.
 
 No navegador do Quest, escolha **Entrar em VR** com os dois controles ligados. O jogo posiciona os olhos a 1,65 m da referência de chão. Fique na postura em que pretende jogar e pressione Y para calibrar novamente. No balcão ou na pausa, mova o analógico direito para cima ou para baixo em passos de 2 cm. O navegador guarda essa altura. Depois de calibrar, inclinar ou abaixar a cabeça continua funcionando.
 
-- **Escolher o modo** — o VR inicia em treino livre, sem mensagens de tutorial. Antes de pegar a pistola, pressione A para alternar entre treino livre e desafio de 60 segundos. O navegador guarda sua escolha.
+- **Escolher o modo** — fora do modo Zumbi, o VR inicia por padrão em treino livre, sem mensagens de tutorial. Antes de pegar a pistola, pressione A para alternar entre treino livre e desafio de 60 segundos. O navegador guarda sua escolha.
 - **Começar** — aproxime a mão direita da empunhadura até o círculo ficar verde e aperte o grip lateral. Aperte o grip novamente para soltar a pistola. Para recuperá-la, aproxime a mão ou aponte para ela a até 4,5 m e aperte o grip. A velocidade e a rotação do controle passam para a pistola quando você a solta. A munição e os pontos são preservados. Use B para destravar e o gatilho direito para disparar. No desafio, o tempo só começa no primeiro disparo.
 - **Recarregar** — aperte A para ejetar. Segure o grip esquerdo ou o gatilho esquerdo junto à cintura esquerda. Leve o carregador à base da empunhadura até sentir o encaixe. Se soltar antes, há outro na cintura.
 - **Depois do último tiro** — com o novo carregador encaixado, segure o grip esquerdo junto à parte superior da pistola, puxe para trás e solte. A também libera o ferrolho nessa situação. Se trocou antes do último disparo, a pistola continua pronta.

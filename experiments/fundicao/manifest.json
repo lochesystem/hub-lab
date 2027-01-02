@@ -3,10 +3,10 @@
   "code": "EXP-006",
   "name": "Fundição 07",
   "subtitle": "Treino de precisão · Tela e VR",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "status": "Jogável",
   "genre": "Tiro em primeira pessoa",
   "inputs": ["VR", "Mouse", "Teclado", "Toque"],
   "tech": "Three.js",
-  "description": "Treine sem limite de tempo ou dispute o desafio de 60 segundos. No Quest, escolha Entrar em VR no menu do jogo."
+  "description": "Enfrente o Operário 07 no modo Zumbi ou escolha treino livre e desafio de 60 s. No Quest, escolha Entrar em VR no menu do jogo."
 }
