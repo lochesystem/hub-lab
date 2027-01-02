@@ -1,7 +1,7 @@
 export const controlHelp =
   'WASD move, Shift corre e o mouse mira. Clique para atirar e segure o botão direito para aproximar. ' +
   'R recarrega, I inspeciona a pistola e Esc pausa. No celular, arraste para mirar e use os botões na tela. ' +
-  'Abra o menu para assistir à demo ou voltar ao Hub.';
+  'No Quest, use o gatilho direito para atirar, A para recarregar e X para pausar. Na pausa, B sai do VR.';
 
 export async function load({ signal }) {
   const image = new Image();
