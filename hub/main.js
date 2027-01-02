@@ -1,7 +1,7 @@
 import { audio } from '../core/audio.js';
 import { Input, actionNames, remap } from '../core/input.js';
 import { config, save } from '../core/storage.js';
-import { catalog } from './catalog.js?v=084vr';
+import { catalog } from './catalog.js?v=085vr';
 import { icon, logo } from './icons.js';
 import { monitor } from './monitor.js';
 import { size, fullscreen, setupTouch, syncTouch } from './touch.js';

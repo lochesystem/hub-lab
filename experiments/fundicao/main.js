@@ -17,6 +17,6 @@ export function cover(canvas, image) {
 }
 
 export function launch() {
-  if (new URLSearchParams(location.search).has('experiment')) location.replace(new URL('./?v=131', import.meta.url));
-  else location.assign(new URL('./?v=131', import.meta.url));
+  if (new URLSearchParams(location.search).has('experiment')) location.replace(new URL('./?v=140', import.meta.url));
+  else location.assign(new URL('./?v=140', import.meta.url));
 }
