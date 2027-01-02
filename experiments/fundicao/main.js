@@ -1,7 +1,7 @@
 export const controlHelp =
   'WASD move, Shift corre e o mouse mira. Clique para atirar e segure o botão direito para aproximar. ' +
   'R recarrega, I inspeciona a pistola e Esc pausa. No celular, arraste para mirar e use os botões na tela. ' +
-  'Quest • Y calibra a altura. Pegue a pistola com o grip direito, destrave com B e atire com o gatilho. ' +
+  'Quest • A no balcão troca o modo. Y calibra. Analógico direito gira suavemente. Pressione o esquerdo para correr. Grip direito pega a pistola, B destrava e o gatilho dispara. ' +
   'A ejeta. Segure o grip na cintura esquerda e encaixe pela base. Se esvaziar, puxe o ferrolho ou aperte A. X pausa.';
 
 export async function load({ signal }) {
@@ -17,6 +17,6 @@ export function cover(canvas, image) {
 }
 
 export function launch() {
-  if (new URLSearchParams(location.search).has('experiment')) location.replace(new URL('./', import.meta.url));
-  else location.assign(new URL('./', import.meta.url));
+  if (new URLSearchParams(location.search).has('experiment')) location.replace(new URL('./?v=130', import.meta.url));
+  else location.assign(new URL('./?v=130', import.meta.url));
 }

@@ -3,10 +3,10 @@
   "code": "EXP-006",
   "name": "Fundição 07",
   "subtitle": "Treino de precisão · Tela e VR",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "status": "Jogável",
   "genre": "Tiro em primeira pessoa",
   "inputs": ["VR", "Mouse", "Teclado", "Toque"],
   "tech": "Three.js",
-  "description": "Quebre alvos em 60 segundos. Quanto mais longe, mais pontos. No Quest, escolha Entrar em VR no menu do jogo."
+  "description": "Treine sem limite de tempo ou dispute o desafio de 60 segundos. No Quest, escolha Entrar em VR no menu do jogo."
 }
