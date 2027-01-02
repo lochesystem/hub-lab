@@ -10,12 +10,12 @@ O Hub Lab reúne protótipos jogáveis da Twin Tails. Abra **Experimentos**, esc
 
 ## EXP-006 · Fundição 07 · Tela e VR
 
-[**Abrir o galpão**](https://lochesystem.github.io/hub-lab/experiments/fundicao/?v=130)
+[**Abrir o galpão**](https://lochesystem.github.io/hub-lab/experiments/fundicao/?v=131)
 
 No navegador do Quest, escolha **Entrar em VR** com os dois controles ligados. O jogo posiciona os olhos a 1,65 m da referência de chão. Fique na postura em que pretende jogar e pressione Y para calibrar novamente. No balcão ou na pausa, mova o analógico direito para cima ou para baixo em passos de 2 cm. O navegador guarda essa altura. Depois de calibrar, inclinar ou abaixar a cabeça continua funcionando.
 
-- **Escolher o modo** — o VR inicia em treino livre. Antes de pegar a pistola, pressione A para alternar entre treino livre e desafio de 60 segundos. O navegador guarda sua escolha.
-- **Começar** — aproxime a mão direita da empunhadura até o círculo ficar verde e aperte o grip lateral. A pistola fica na sua mão mesmo quando você solta o grip. Use B para destravar e o gatilho direito para disparar. No desafio, o tempo só começa no primeiro disparo.
+- **Escolher o modo** — o VR inicia em treino livre, sem mensagens de tutorial. Antes de pegar a pistola, pressione A para alternar entre treino livre e desafio de 60 segundos. O navegador guarda sua escolha.
+- **Começar** — aproxime a mão direita da empunhadura até o círculo ficar verde e aperte o grip lateral. Aperte o grip novamente para soltar a pistola. Para recuperá-la, aproxime a mão ou aponte para ela a até 2,35 m e aperte o grip. A munição e os pontos são preservados. Use B para destravar e o gatilho direito para disparar. No desafio, o tempo só começa no primeiro disparo.
 - **Recarregar** — aperte A para ejetar. Segure o grip esquerdo ou o gatilho esquerdo junto à cintura esquerda. Leve o carregador à base da empunhadura até sentir o encaixe. Se soltar antes, há outro na cintura.
 - **Depois do último tiro** — com o novo carregador encaixado, segure o grip esquerdo junto à parte superior da pistola, puxe para trás e solte. A também libera o ferrolho nessa situação. Se trocou antes do último disparo, a pistola continua pronta.
 - **Mirar e andar** — o grip esquerdo junto à pistola dá apoio. Clique no analógico direito para alternar o laser. Incline o analógico direito para girar continuamente até 108° por segundo. O esquerdo move o jogador a até 3,2 m/s. Mantenha-o pressionado para correr a até 5,6 m/s.
